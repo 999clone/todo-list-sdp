@@ -1,0 +1,28 @@
+@startuml
+title To Do List - Deployment Diagram (Current Final Build)
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam fontName Tahoma
+
+node "User Workstation (Windows / Linux / macOS)" as Host <<device>> {
+  node "Terminal / Console Shell" as Term <<executionEnvironment>> {
+    artifact "Standard I/O\n(UTF-8 stdin / stdout)" as StdIO <<artifact>>
+  }
+
+  node "Java Runtime Environment\n(JVM 17+ / Tested on JDK 23)" as JVM <<executionEnvironment>> {
+    artifact "todo-list-sdp-1.0.0.jar" as Jar <<artifact>> {
+      component "CLI Presentation\n(ConsoleApp, MenuHandlers, View)" as CLI
+      component "Application Services\n(Auth, TodoList, Task)" as Services
+      component "Domain Model\n(Entities, Value Objects, Enums)" as Domain
+      component "In-Memory Repositories\n(ConcurrentHashMap)" as InMem
+      component "Adapters\n(SaltedSha256, OverdueSort)" as Adapters
+    }
+  }
+}
+
+StdIO -- CLI : <<protocol>> stdin/stdout (UTF-8)
+CLI --> Services : in-process calls
+Services --> Domain : enforces invariants
+Services --> InMem : Repository interfaces (RAM)
+Services --> Adapters : PasswordHasher / TaskSortStrategy
+@enduml

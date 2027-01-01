@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>نمایشگر نمودارهای UML — مدیریت کارهای روزانه (To Do List)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Tahoma", "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; }
+    header h1 { margin: 0 0 8px; font-size: 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab { background: #334155; color: #e2e8f0; border: none; padding: 7px 12px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 12px; }
+    .tab.active { background: #2563eb; color: #fff; font-weight: bold; }
+    .bar { padding: 10px 24px; background: #111827; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #1f2937; }
+    .bar .desc { font-size: 12.5px; color: #cbd5e1; }
+    .bar .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bar a, .bar button { background: #334155; color: #fff; text-decoration: none; border: none; padding: 6px 12px; border-radius: 6px; font-family: inherit; font-size: 12px; cursor: pointer; }
+    .bar a.dl { background: #0284c7; }
+    main { flex: 1; overflow: auto; padding: 18px; display: flex; justify-content: center; align-items: flex-start; background: #e2e8f0; }
+    .frame { background: #fff; border-radius: 10px; box-shadow: 0 12px 30px rgba(15,23,42,0.2); padding: 12px; transform-origin: top center; transition: transform 0.15s ease; }
+    .frame img { display: block; max-width: none; height: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>نمودارهای UML پروژه مدیریت کارهای روزانه (مطابق کد نهایی)</h1>
+    <div class="tabs"><button class="tab active" onclick="show(0)">مدل دامنه (Domain Model)</button><button class="tab " onclick="show(1)">نمودار کلاس نهایی (Class Diagram)</button><button class="tab " onclick="show(2)">نمودار شیء (Object Diagram)</button><button class="tab " onclick="show(3)">نمودار فعالیت (Activity Diagram)</button><button class="tab " onclick="show(4)">نمودار کامپوننت (Component Diagram)</button><button class="tab " onclick="show(5)">نمودار استقرار (Deployment Diagram)</button><button class="tab " onclick="show(6)">نمودار توالی امتیازی ۱ (Sequence Diagram)</button><button class="tab " onclick="show(7)">نمودار توالی امتیازی ۲ (Sequence Diagram)</button></div>
+  </header>
+  <div class="bar">
+    <div>
+      <strong id="dTitle"></strong>
+      <div class="desc" id="dDesc"></div>
+    </div>
+    <div class="btns">
+      <button onclick="zoom(-0.15)">− کوچک‌تر</button>
+      <button onclick="setZoom(1)">۱۰۰٪</button>
+      <button onclick="zoom(0.15)">+ بزرگ‌تر</button>
+      <button onclick="fitWidth()">تنظیم عرض</button>
+      <a class="dl" id="dlSvg" download>SVG</a>
+      <a class="dl" id="dlPng" download>PNG</a>
+      <a id="dlPuml" download>.puml</a>
+      <a id="dlMmd" download>.mmd</a>
+    </div>
+  </div>
+  <main>
+    <div class="frame" id="frame"><img id="img" alt="UML Diagram"/></div>
+  </main>
+  <script>
+    const DIAGRAMS = [{"slug": "domain-model", "title": "مدل دامنه (Domain Model) — مرحله ۱", "desc": "موجودیت‌ها، اشیای مقداری، شمارنده‌ها، استثناهای دامنه، فیلدها، امضای متدها و تعدد روابط پیش از لایه زیرساخت."}, {"slug": "class-diagram", "title": "نمودار کلاس نهایی (Class Diagram) — مطابق کد بازطراحی‌شده", "desc": "تمام پکیج‌ها، کلاس‌ها، واسط‌ها، فیلدها، متدها و وابستگی‌های معماری لایه‌ای و SOLID."}, {"slug": "object-diagram", "title": "نمودار شیء (Object Diagram) — تصویر زمان اجرا", "desc": "نمونه‌های واقعی اشیا در حافظه در تاریخ 2027-01-01 شامل دو کاربر، سه فهرست (یکی خالی) و کارهای دارای وضعیت‌های مختلف و عقب‌افتاده."}, {"slug": "activity-diagram", "title": "نمودار فعالیت (Activity Diagram) — چرخه ویرایش، تغییر وضعیت و حذف کار", "desc": "نمودار فعالیت دارای Swimlane برای لایه‌های CLI، Service و Repository همراه با گارد احراز هویت، مالکیت، تمایز خطای دسترسی، اتمیک بودن ویرایش و تأیید حذف."}, {"slug": "component-diagram", "title": "نمودار کامپوننت (Component Diagram) — معماری لایه‌ای", "desc": "تفکیک کامپوننت‌ها، رابط‌های ارائه‌شده و موردنیاز، و جهت وابستگی‌های وارونه‌شده (DIP) میان لایه‌ها."}, {"slug": "deployment-diagram", "title": "نمودار استقرار (Deployment Diagram)", "desc": "استقرار واقعی نسخه نهایی: محیط اجرایی JVM، فایل مصنوع todo-list-sdp-1.0.0.jar، ارتباط stdin/stdout با UTF-8 و مخازن درون‌حافظه‌ای."}, {"slug": "sequence-edit-task", "title": "نمودار توالی امتیازی ۱ (Sequence Diagram) — ویرایش اتمیک کار (US 9)", "desc": "ترتیب پیام‌ها در ویرایش کار شامل تمایز DataAccessException از Optional.empty()، بررسی مالکیت، وضعیت انجام‌نشده و اعتبارسنجی اتمیک."}, {"slug": "sequence-toggle-status", "title": "نمودار توالی امتیازی ۲ (Sequence Diagram) — تغییر وضعیت کار (US 10) و به‌روزرسانی شمارنده (US 5)", "desc": "نشان‌دهنده رد ثبت وضعیت تکراری، تغییر وضعیت موفق و محاسبه پویای تعداد کارهای انجام‌نشده در فهرست."}];
+    let scale = 1;
+    function show(idx) {
+      const d = DIAGRAMS[idx];
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      document.getElementById('dTitle').textContent = d.title;
+      document.getElementById('dDesc').textContent = d.desc;
+      const img = document.getElementById('img');
+      img.onload = () => fitWidth();
+      img.src = d.slug + '.svg';
+      document.getElementById('dlSvg').href = d.slug + '.svg';
+      document.getElementById('dlPng').href = d.slug + '.png';
+      document.getElementById('dlPuml').href = d.slug + '.puml';
+      document.getElementById('dlMmd').href = d.slug + '.mmd';
+    }
+    function setZoom(s) { scale = Math.max(0.2, Math.min(3, s)); document.getElementById('frame').style.transform = `scale(${scale})`; }
+    function zoom(delta) { setZoom(scale + delta); }
+    function fitWidth() {
+      const img = document.getElementById('img');
+      const avail = document.querySelector('main').clientWidth - 64;
+      if (img.naturalWidth > avail && img.naturalWidth > 0) setZoom(avail / img.naturalWidth);
+      else setZoom(1);
+    }
+    show(0);
+  </script>
+</body>
+</html>

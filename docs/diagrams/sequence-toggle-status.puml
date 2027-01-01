@@ -1,0 +1,66 @@
+@startuml
+title Sequence Diagram (Bonus) - US 10 Toggle Status & US 5 Dynamic Count Refresh
+autonumber
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam fontName Tahoma
+
+actor "User" as U
+participant "TaskMenuHandler" as TUI
+participant "TaskService" as TSvc
+participant "TaskRepository" as TRepo
+participant "task : Task" as Task
+participant "ListMenuHandler" as LUI
+participant "TodoListService" as LSvc
+participant "TodoListRepository" as LRepo
+participant "ConsoleView" as View
+
+U -> TUI : Change Status (taskId, targetStatus)
+activate TUI
+TUI -> TSvc : changeTaskStatus(userId, taskId, targetStatus)
+activate TSvc
+TSvc -> TRepo : findById(taskId)
+activate TRepo
+TRepo -->> TSvc : Optional.of(task.copy())
+deactivate TRepo
+
+TSvc -> Task : changeStatus(targetStatus)
+activate Task
+alt targetStatus == currentStatus
+  Task -->> TSvc : throws BusinessRuleException\n("وضعیت فعلی کار همین مقدار است")
+  TSvc -->> TUI : propagates exception
+else targetStatus != currentStatus
+  Task -> Task : status = targetStatus
+  Task -->> TSvc : updated
+  deactivate Task
+  TSvc -> TRepo : save(task)
+  activate TRepo
+  TRepo -->> TSvc : saved snapshot
+  deactivate TRepo
+  TSvc -->> TUI : updated Task
+  TUI -> View : showMessage("وضعیت کار به‌روزرسانی شد")
+end
+deactivate TSvc
+deactivate TUI
+
+U -> LUI : View My Lists (US 5)
+activate LUI
+LUI -> LSvc : getUserLists(userId)
+activate LSvc
+LSvc -> LRepo : findAllByOwnerId(userId)
+activate LRepo
+LRepo -->> LSvc : List<TodoList>
+deactivate LRepo
+
+loop for each TodoList (including empty lists)
+  LSvc -> TRepo : countByListIdAndStatus(list.id, NOT_DONE)
+  activate TRepo
+  TRepo -->> LSvc : pendingCount (0 if none)
+  deactivate TRepo
+end
+
+LSvc -->> LUI : List<TodoListSummary>
+deactivate LSvc
+LUI -> View : showListSummaries(summaries)
+deactivate LUI
+@enduml

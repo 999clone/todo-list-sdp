@@ -1,0 +1,62 @@
+@startuml
+title Sequence Diagram (Bonus) - US 9: Atomic Edit Task
+autonumber
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam fontName Tahoma
+
+actor "User" as U
+participant "TaskMenuHandler" as UI
+participant "TaskService" as Svc
+participant "TaskRepository" as Repo
+participant "task : Task" as Task
+participant "ConsoleView" as View
+
+U -> UI : Select Edit Task (taskId)
+activate UI
+UI -> Svc : getTaskDetails(userId, taskId)
+activate Svc
+Svc -> Repo : findById(taskId)
+activate Repo
+
+alt Storage error
+  Repo -->> Svc : throws DataAccessException
+  Svc -->> UI : propagates DataAccessException
+  UI -> View : (caught in ConsoleApp)\nshowDataAccessError(...)
+else Task missing
+  Repo -->> Svc : Optional.empty()
+  deactivate Repo
+  Svc -->> UI : throws ResourceNotFoundException("مورد یافت نشد")
+else Task found
+  Repo -->> Svc : Optional.of(task.copy())
+  Svc -> Task : isOwnedBy(userId)
+  Task -->> Svc : true / false
+  alt Not owned by userId
+    Svc -->> UI : throws ResourceNotFoundException("مورد یافت نشد")
+  else Owned by userId
+    Svc -->> UI : Task snapshot
+    UI -> View : showMessage(current summary)
+    U -> UI : Enter newTitle, newPriority, DueDateUpdate
+    UI -> Svc : editTask(userId, taskId, newTitle, newPriority, dueUpdate)
+    Svc -> Repo : findById(taskId)
+    Repo -->> Svc : Optional.of(task.copy())
+    Svc -> Task : updateDetails(newTitle, newPriority, dueUpdate, LocalDate.now(clock))
+    activate Task
+    alt task.status == DONE
+      Task -->> Svc : throws BusinessRuleException\n("فقط کارهای انجام‌نشده قابل ویرایش هستند.")
+    else Any field invalid (e.g., past dueDate)
+      Task -->> Svc : throws ValidationException\n(zero fields modified - atomic)
+    else All fields valid
+      Task -> Task : commit title, priority, dueDate
+      Task -->> Svc : updated
+      deactivate Task
+      Svc -> Repo : save(task)
+      Repo -->> Svc : saved snapshot
+      Svc -->> UI : updated Task
+      UI -> View : showMessage("Task updated successfully")
+    end
+  end
+end
+deactivate Svc
+deactivate UI
+@enduml

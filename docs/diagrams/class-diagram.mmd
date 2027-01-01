@@ -1,0 +1,58 @@
+classDiagram
+    class Main
+    class MenuHandler {
+        <<interface>>
+        +supports(User) boolean
+        +handle(SessionContext) boolean
+    }
+    class ConsoleApp
+    class SessionContext
+    class GuestMenuHandler
+    class AuthenticatedMenuHandler
+    class ListMenuHandler
+    class TaskMenuHandler
+    class AuthService
+    class TodoListService
+    class TaskService
+    class PasswordHasher {
+        <<interface>>
+    }
+    class SaltedSha256PasswordHasher
+    class TaskSortStrategy {
+        <<interface>>
+    }
+    class OverdueDueDateThenIdSortStrategy
+    class UserRepository {
+        <<interface>>
+    }
+    class TodoListRepository {
+        <<interface>>
+    }
+    class TaskRepository {
+        <<interface>>
+    }
+    class InMemoryUserRepository
+    class InMemoryTodoListRepository
+    class InMemoryTaskRepository
+    ConsoleApp o-- MenuHandler
+    ConsoleApp *-- SessionContext
+    MenuHandler <|.. GuestMenuHandler
+    MenuHandler <|.. AuthenticatedMenuHandler
+    AuthenticatedMenuHandler --> ListMenuHandler
+    AuthenticatedMenuHandler --> TaskMenuHandler
+    GuestMenuHandler --> AuthService
+    ListMenuHandler --> TodoListService
+    TaskMenuHandler --> TaskService
+    PasswordHasher <|.. SaltedSha256PasswordHasher
+    TaskSortStrategy <|.. OverdueDueDateThenIdSortStrategy
+    UserRepository <|.. InMemoryUserRepository
+    TodoListRepository <|.. InMemoryTodoListRepository
+    TaskRepository <|.. InMemoryTaskRepository
+    AuthService --> UserRepository
+    AuthService --> PasswordHasher
+    TodoListService --> TodoListRepository
+    TodoListService --> TaskRepository
+    TaskService --> TaskRepository
+    TaskService --> TodoListRepository
+    TaskService --> TaskSortStrategy
+    Main ..> ConsoleApp
