@@ -8,95 +8,146 @@ import org.example.model.exception.ResourceNotFoundException;
 import org.example.model.exception.ValidationException;
 import org.example.model.value.DueDateUpdate;
 import org.example.model.value.OverdueTaskItem;
+import org.example.repository.TaskRepository;
+import org.example.repository.TodoListRepository;
+import org.example.service.sorting.TaskSortStrategy;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
- * Initial (v1) task management service covering US 7 to US 12.
- * Directly depends on InMemoryDataStore and LocalDate.now() (refactored in Stage 3).
+ * Application service coordinating task operations across lists (US 7 to US 12).
+ *
+ * <p>Receives {@link TaskRepository}, {@link TodoListRepository}, {@link TaskSortStrategy},
+ * and {@link Clock} via constructor injection (DIP &amp; OCP).
  */
 public class TaskService {
-    private final InMemoryDataStore dataStore;
+    private final TaskRepository taskRepository;
+    private final TodoListRepository listRepository;
+    private final TaskSortStrategy overdueSortStrategy;
+    private final Clock clock;
 
-    public TaskService(InMemoryDataStore dataStore) {
-        this.dataStore = dataStore;
+    public TaskService(TaskRepository taskRepository,
+                       TodoListRepository listRepository,
+                       TaskSortStrategy overdueSortStrategy,
+                       Clock clock) {
+        this.taskRepository = Objects.requireNonNull(taskRepository, "taskRepository must not be null");
+        this.listRepository = Objects.requireNonNull(listRepository, "listRepository must not be null");
+        this.overdueSortStrategy = Objects.requireNonNull(overdueSortStrategy, "overdueSortStrategy must not be null");
+        this.clock = Objects.requireNonNull(clock, "clock must not be null");
     }
 
+    /**
+     * Verifies that the target list exists and belongs to the user before collecting task fields (US 7).
+     */
     public void ensureListAccessible(long ownerId, long listId) {
         requireOwnedList(ownerId, listId);
     }
 
-    public Task addTask(long ownerId, long listId, String rawTitle, Priority priority, LocalDate dueDate) {
+    /**
+     * Adds a new task in {@code NOT_DONE} status to an owned list (US 7).
+     * All validations run before requesting {@code nextId()} so rejected operations consume no id.
+     */
+    public Task addTask(long ownerId,
+                        long listId,
+                        String rawTitle,
+                        Priority priority,
+                        LocalDate dueDate) {
         requireOwnedList(ownerId, listId);
         String validatedTitle = Task.normalizeAndValidateTitle(rawTitle);
         if (priority == null) {
             throw new ValidationException("اولویت کار باید یکی از مقادیر کم، متوسط یا زیاد باشد.");
         }
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         if (dueDate != null) {
             Task.validateDueDate(dueDate, today);
         }
-        Task task = new Task(
-                dataStore.nextTaskId(),
+        Task newTask = new Task(
+                taskRepository.nextId(),
                 listId,
                 ownerId,
                 validatedTitle,
                 priority,
                 dueDate,
                 today,
-                LocalDateTime.now()
+                LocalDateTime.now(clock)
         );
-        dataStore.tasks.put(task.getId(), task);
-        return task;
+        return taskRepository.save(newTask);
     }
 
+    /**
+     * Returns all tasks inside an owned list ordered by ascending task identifier (US 8).
+     */
     public List<Task> getTasksInList(long ownerId, long listId) {
         requireOwnedList(ownerId, listId);
-        return dataStore.tasks.values().stream()
-                .filter(t -> t.isOwnedBy(ownerId) && t.getListId() == listId)
-                .sorted(Comparator.comparingLong(Task::getId))
-                .toList();
+        return taskRepository.findByListIdAndOwnerId(listId, ownerId);
     }
 
+    /**
+     * Fetches a single task owned by the user or throws unified {@code مورد یافت نشد}.
+     */
     public Task getTaskDetails(long ownerId, long taskId) {
         return requireOwnedTask(ownerId, taskId);
     }
 
-    public Task editTask(long ownerId, long taskId, String newRawTitle, Priority newPriority, DueDateUpdate dueDateUpdate) {
+    /**
+     * Atomically updates a {@code NOT_DONE} task's title, priority, and/or due date (US 9).
+     */
+    public Task editTask(long ownerId,
+                         long taskId,
+                         String newRawTitle,
+                         Priority newPriority,
+                         DueDateUpdate dueDateUpdate) {
         Task task = requireOwnedTask(ownerId, taskId);
-        task.updateDetails(newRawTitle, newPriority, dueDateUpdate, LocalDate.now());
-        return task;
+        task.updateDetails(newRawTitle, newPriority, dueDateUpdate, LocalDate.now(clock));
+        return taskRepository.save(task);
     }
 
+    /**
+     * Transitions task status to {@code DONE} or back to {@code NOT_DONE} (US 10).
+     * Rejects setting the already active status.
+     */
     public Task changeTaskStatus(long ownerId, long taskId, TaskStatus targetStatus) {
         Task task = requireOwnedTask(ownerId, taskId);
         task.changeStatus(targetStatus);
-        return task;
+        return taskRepository.save(task);
     }
 
+    /**
+     * Deletes an owned task in either status only when {@code confirmed} is {@code true} (US 11).
+     *
+     * @return {@code true} if deleted, {@code false} if user cancelled confirmation
+     */
     public boolean deleteTask(long ownerId, long taskId, boolean confirmed) {
-        requireOwnedTask(ownerId, taskId);
+        Task task = requireOwnedTask(ownerId, taskId);
         if (!confirmed) {
             return false;
         }
-        dataStore.tasks.remove(taskId);
-        return true;
+        return taskRepository.deleteById(task.getId());
     }
 
+    /**
+     * Returns all overdue {@code NOT_DONE} tasks across all lists owned by the user,
+     * paired with their list names and ordered by the injected {@link TaskSortStrategy} (US 12).
+     */
     public List<OverdueTaskItem> getOverdueTasks(long ownerId) {
-        LocalDate today = LocalDate.now();
-        return dataStore.tasks.values().stream()
-                .filter(t -> t.isOwnedBy(ownerId) && t.isOverdue(today))
-                .sorted(Comparator.comparing(Task::getDueDate).thenComparingLong(Task::getId))
+        LocalDate today = LocalDate.now(clock);
+        Map<Long, String> listNames = listRepository.findAllByOwnerId(ownerId).stream()
+                .collect(Collectors.toMap(TodoList::getId, TodoList::getName));
+
+        List<OverdueTaskItem> overdue = taskRepository.findAllByOwnerId(ownerId).stream()
+                .filter(task -> task.isOverdue(today))
                 .map(task -> {
-                    TodoList list = dataStore.lists.get(task.getListId());
+                    String listName = listNames.getOrDefault(task.getListId(), "نامشخص");
                     return new OverdueTaskItem(
                             task.getId(),
                             task.getListId(),
-                            list.getName(),
+                            listName,
                             task.getTitle(),
                             task.getPriority(),
                             task.getDueDate(),
@@ -104,21 +155,19 @@ public class TaskService {
                     );
                 })
                 .toList();
+
+        return overdueSortStrategy.sort(overdue);
     }
 
     private TodoList requireOwnedList(long ownerId, long listId) {
-        TodoList list = dataStore.lists.get(listId);
-        if (list == null || !list.isOwnedBy(ownerId)) {
-            throw new ResourceNotFoundException();
-        }
-        return list;
+        return listRepository.findById(listId)
+                .filter(list -> list.isOwnedBy(ownerId))
+                .orElseThrow(ResourceNotFoundException::new);
     }
 
     private Task requireOwnedTask(long ownerId, long taskId) {
-        Task task = dataStore.tasks.get(taskId);
-        if (task == null || !task.isOwnedBy(ownerId)) {
-            throw new ResourceNotFoundException();
-        }
-        return task;
+        return taskRepository.findById(taskId)
+                .filter(task -> task.isOwnedBy(ownerId))
+                .orElseThrow(ResourceNotFoundException::new);
     }
 }
