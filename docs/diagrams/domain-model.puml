@@ -1,0 +1,168 @@
+@startuml
+title To Do List - Stage 1 Domain Model (Entities, Value Objects, Enums & Exceptions)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  ArrowColor #1E293B
+  FontName Tahoma
+  FontSize 12
+}
+skinparam stereotypeCBackgroundColor #DBEAFE
+
+package "Entities" {
+  class User <<Entity>> {
+    - id: long
+    - username: Username
+    - passwordHash: String
+    - createdAt: LocalDateTime
+    + getId(): long
+    + getUsername(): Username
+    + getPasswordHash(): String
+    + getCreatedAt(): LocalDateTime
+    + copy(): User
+  }
+
+  class TodoList <<Entity>> {
+    + {static} MIN_NAME_LENGTH: int = 1
+    + {static} MAX_NAME_LENGTH: int = 40
+    - id: long
+    - ownerId: long
+    - name: String
+    - createdAt: LocalDateTime
+    + {static} normalizeAndValidateName(rawName: String): String
+    + getId(): long
+    + getOwnerId(): long
+    + getName(): String
+    + getCreatedAt(): LocalDateTime
+    + isOwnedBy(userId: long): boolean
+    + rename(rawNewName: String): void
+    + copy(): TodoList
+  }
+
+  class Task <<Entity>> {
+    + {static} MIN_TITLE_LENGTH: int = 1
+    + {static} MAX_TITLE_LENGTH: int = 80
+    - id: long
+    - listId: long
+    - ownerId: long
+    - title: String
+    - priority: Priority
+    - dueDate: LocalDate [0..1]
+    - status: TaskStatus
+    - createdAt: LocalDateTime
+    + {static} restore(id: long, listId: long, ownerId: long, rawTitle: String,\n  priority: Priority, dueDate: LocalDate, status: TaskStatus, createdAt: LocalDateTime): Task
+    + {static} normalizeAndValidateTitle(rawTitle: String): String
+    + {static} validateDueDate(dueDate: LocalDate, today: LocalDate): void
+    + getId(): long
+    + getListId(): long
+    + getOwnerId(): long
+    + getTitle(): String
+    + getPriority(): Priority
+    + getDueDate(): LocalDate
+    + getStatus(): TaskStatus
+    + getCreatedAt(): LocalDateTime
+    + isOwnedBy(userId: long): boolean
+    + isEditable(): boolean
+    + isOverdue(today: LocalDate): boolean
+    + updateDetails(newRawTitle: String, newPriority: Priority, dueDateUpdate: DueDateUpdate, today: LocalDate): void
+    + changeStatus(targetStatus: TaskStatus): void
+    + copy(): Task
+  }
+}
+
+package "Value Objects" {
+  class Username <<ValueObject>> {
+    - value: String
+    - canonical: String
+    + getValue(): String
+    + getCanonical(): String
+  }
+
+  class DueDateUpdate <<ValueObject>> {
+    - kind: Kind
+    - date: LocalDate [0..1]
+    + {static} keep(): DueDateUpdate
+    + {static} clear(): DueDateUpdate
+    + {static} set(date: LocalDate): DueDateUpdate
+    + getKind(): Kind
+    + getDate(): LocalDate
+  }
+
+  class TodoListSummary <<ValueObject>> {
+    - listId: long
+    - name: String
+    - pendingTaskCount: int
+    + getListId(): long
+    + getName(): String
+    + getPendingTaskCount(): int
+  }
+
+  class OverdueTaskItem <<ValueObject>> {
+    - taskId: long
+    - listId: long
+    - listName: String
+    - title: String
+    - priority: Priority
+    - dueDate: LocalDate
+    - status: TaskStatus
+    + getTaskId(): long
+    + getListId(): long
+    + getListName(): String
+    + getTitle(): String
+    + getPriority(): Priority
+    + getDueDate(): LocalDate
+    + getStatus(): TaskStatus
+  }
+}
+
+package "Enums" {
+  enum Priority {
+    LOW ("کم")
+    MEDIUM ("متوسط")
+    HIGH ("زیاد")
+    + getPersianLabel(): String
+  }
+
+  enum TaskStatus {
+    NOT_DONE ("انجام‌نشده")
+    DONE ("انجام‌شده")
+    + getPersianLabel(): String
+  }
+
+  enum "DueDateUpdate.Kind" as DueKind {
+    KEEP
+    CLEAR
+    SET
+  }
+}
+
+package "Domain Exceptions" {
+  class DomainException
+  class ValidationException
+  class BusinessRuleException
+  class ResourceNotFoundException {
+    + {static} NOT_FOUND_MESSAGE: String = "مورد یافت نشد"
+  }
+  class AuthenticationException
+
+  DomainException <|-- ValidationException
+  DomainException <|-- BusinessRuleException
+  DomainException <|-- ResourceNotFoundException
+  DomainException <|-- AuthenticationException
+}
+
+User "1" *-- "1" Username : has
+User "1" -- "0..*" TodoList : owns (ownerId)
+TodoList "1" o-- "0..*" Task : contains (listId)
+Task "0..*" --> "1" Priority : priority
+Task "0..*" --> "1" TaskStatus : status
+DueDateUpdate "1" --> "1" DueKind : kind
+Task ..> DueDateUpdate : <<use>>
+TodoListSummary ..> TodoList : <<projection>>
+OverdueTaskItem ..> Task : <<projection>>
+OverdueTaskItem ..> TodoList : <<projection>>
+@enduml

@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as TaskMenuHandler
+    participant Svc as TaskService
+    participant Repo as TaskRepository
+    participant Task as task:Task
+    participant View as ConsoleView
+
+    User->>UI: Edit Task (taskId)
+    UI->>Svc: getTaskDetails(userId, taskId)
+    Svc->>Repo: findById(taskId)
+    alt Storage failure
+        Repo-->>Svc: throws DataAccessException
+        Svc-->>UI: propagates DataAccessException
+    else Missing or wrong owner
+        Repo-->>Svc: Optional.empty() / other owner
+        Svc-->>UI: ResourceNotFoundException("مورد یافت نشد")
+    else Owned task found
+        Repo-->>Svc: Optional.of(task)
+        Svc-->>UI: Task snapshot
+        UI->>View: show current summary
+        User->>UI: Enter newTitle, newPriority, DueDateUpdate
+        UI->>Svc: editTask(userId, taskId, ...)
+        Svc->>Repo: findById(taskId)
+        Repo-->>Svc: Optional.of(task)
+        Svc->>Task: updateDetails(..., LocalDate.now(clock))
+        alt Status is DONE or any field invalid
+            Task-->>Svc: Exception (no fields mutated)
+        else All valid
+            Task-->>Svc: mutated atomically
+            Svc->>Repo: save(task)
+            Repo-->>Svc: saved snapshot
+            Svc-->>UI: updated Task
+            UI->>View: show success message
+        end
+    end

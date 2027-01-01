@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant TUI as TaskMenuHandler
+    participant TSvc as TaskService
+    participant TRepo as TaskRepository
+    participant Task as task:Task
+    participant LUI as ListMenuHandler
+    participant LSvc as TodoListService
+    participant LRepo as TodoListRepository
+
+    User->>TUI: Change Status (taskId, targetStatus)
+    TUI->>TSvc: changeTaskStatus(userId, taskId, targetStatus)
+    TSvc->>TRepo: findById(taskId)
+    TRepo-->>TSvc: Optional.of(task)
+    TSvc->>Task: changeStatus(targetStatus)
+    alt Same status
+        Task-->>TSvc: BusinessRuleException
+    else Different status
+        Task-->>TSvc: updated
+        TSvc->>TRepo: save(task)
+        TRepo-->>TSvc: saved
+        TSvc-->>TUI: updated Task
+    end
+    User->>LUI: View Lists (US 5)
+    LUI->>LSvc: getUserLists(userId)
+    LSvc->>LRepo: findAllByOwnerId(userId)
+    LRepo-->>LSvc: List~TodoList~
+    loop Each list
+        LSvc->>TRepo: countByListIdAndStatus(listId, NOT_DONE)
+        TRepo-->>LSvc: pendingCount
+    end
+    LSvc-->>LUI: List~TodoListSummary~

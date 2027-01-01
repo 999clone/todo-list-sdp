@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph Host["<<device>> User Workstation"]
+      subgraph Term["<<executionEnvironment>> Terminal Shell"]
+        StdIO["<<artifact>> Standard I/O (UTF-8)"]
+      end
+      subgraph JVM["<<executionEnvironment>> JVM 17+"]
+        subgraph Jar["<<artifact>> todo-list-sdp-1.0.0.jar"]
+          CLI["CLI Presentation"]
+          Services["Application Services"]
+          Domain["Domain Model"]
+          InMem["In-Memory Repositories"]
+          Adapters["Security & Sorting Adapters"]
+        end
+      end
+    end
+    StdIO --- CLI
+    CLI --> Services
+    Services --> Domain
+    Services --> InMem
+    Services --> Adapters

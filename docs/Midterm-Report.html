@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <title>گزارش میان‌ترم عملی فردی — مدیریت کارهای روزانه (To Do List)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 15mm 14mm;
+    }
+    @page landscapePage {
+      size: A4 landscape;
+      margin: 9mm 10mm 10mm 10mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Tahoma", "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.55;
+      font-size: 10.2px;
+      margin: 0;
+      padding: 0;
+    }
+    .cover {
+      page-break-after: always;
+      min-height: 255mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 28px 20px;
+      border: 2px solid #1e3a8a;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 32%, #f8fafc 100%);
+    }
+    .cover-top .uni { font-size: 22px; font-weight: bold; color: #0f172a; margin-bottom: 4px; }
+    .cover-top .fac { font-size: 15px; color: #1e3a8a; margin-bottom: 6px; }
+    .cover-top .course { font-size: 14px; color: #334155; }
+    .cover-mid { margin: 18px 0; }
+    .cover-mid .tag {
+      display: inline-block; background: #1e3a8a; color: #fff; padding: 6px 20px;
+      border-radius: 999px; font-size: 13px; margin-bottom: 14px;
+    }
+    .cover-mid h1 { font-size: 28px; color: #0f172a; margin: 8px 0; }
+    .cover-mid h2 { font-size: 18px; color: #1d4ed8; margin: 4px 0; font-weight: normal; }
+    .info-card {
+      width: 100%; max-width: 560px; background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 10px; padding: 14px 20px; text-align: right;
+    }
+    .info-card table { margin: 0; }
+    .info-card th { width: 36%; background: #eff6ff; }
+    .cover-foot { font-size: 12px; color: #475569; }
+
+    h2.section-title {
+      font-size: 15px; color: #0f172a; border-bottom: 2.5px solid #2563eb;
+      padding-bottom: 4px; margin: 12px 0 7px; page-break-after: avoid;
+    }
+    h3.sub-title {
+      font-size: 12px; color: #1e40af; margin: 9px 0 4px; page-break-after: avoid;
+    }
+    p { margin: 4px 0 6px; text-align: justify; }
+    ul, ol { margin: 3px 0 6px; padding-right: 18px; }
+    li { margin-bottom: 1.5px; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 9.2px;
+      page-break-inside: auto;
+    }
+    tr { page-break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1; padding: 3.5px 6px; text-align: right; vertical-align: top;
+    }
+    th { background: #eff6ff; color: #1e3a8a; font-weight: bold; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      direction: ltr; unicode-bidi: embed;
+      background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 9.5px;
+    }
+    pre {
+      direction: rtl; text-align: right;
+      background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px;
+      font-family: "Tahoma", Consolas, monospace; font-size: 9.4px; line-height: 1.6;
+      white-space: pre-wrap; margin: 8px 0 12px; page-break-inside: avoid;
+    }
+    pre.ltr { direction: ltr; text-align: left; font-family: Consolas, monospace; }
+    .callout {
+      background: #eff6ff; border-right: 4px solid #2563eb; padding: 8px 12px;
+      border-radius: 6px; margin: 8px 0 12px; font-size: 10.2px; page-break-inside: avoid;
+    }
+    .callout.warn { background: #fefce8; border-right-color: #ca8a04; }
+    .callout.ok { background: #f0fdf4; border-right-color: #16a34a; }
+    .page-break { page-break-before: always; }
+    .badge {
+      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 8.8px; font-weight: bold;
+      margin-left: 4px;
+    }
+    .b-id { background: #dbeafe; color: #1e40af; }
+    .b-happy { background: #dcfce7; color: #15803d; }
+    .b-alt { background: #fee2e2; color: #b91c1c; }
+
+    .ds-page {
+      page-break-before: always;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ds-card {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px; background: #fff;
+      page-break-inside: avoid;
+    }
+    .ds-meta { font-size: 10px; margin-bottom: 5px; display: flex; align-items: center; gap: 4px; }
+    .ds-card img { width: 100%; height: auto; max-height: 112mm; object-fit: contain; display: block; }
+
+    .landscape-section {
+      page: landscapePage;
+      page-break-before: always;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .uml-title {
+      width: 100%; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 2px solid #2563eb;
+      color: #0f172a; font-size: 14px; text-align: right;
+    }
+    .uml-frame {
+      width: 100%; height: 162mm; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 6px; background: #fff; display: flex; justify-content: center; align-items: center;
+    }
+    .uml-frame img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .diagram-caption { font-size: 10px; color: #475569; margin: 6px 0 0; text-align: center; }
+    .toc li { margin-bottom: 4px; font-size: 11px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-box {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc;
+      page-break-inside: avoid;
+    }
+    .mini-box h4 { margin: 0 0 4px; color: #1e3a8a; font-size: 11px; }
+  </style>
+</head>
+<body>
+
+  <!-- ======================= COVER PAGE ======================= -->
+  <div class="cover">
+    <div class="cover-top">
+      <div class="uni">دانشگاه صنعتی امیرکبیر (پلی‌تکنیک تهران)</div>
+      <div class="fac">دانشکده ریاضی و علوم کامپیوتر</div>
+      <div class="course">درس اصول طراحی نرم‌افزار</div>
+    </div>
+
+    <div class="cover-mid">
+      <div class="tag">گزارش میان‌ترم عملی فردی</div>
+      <h1>مدیریت کارهای روزانه (To Do List)</h1>
+      <h2>طراحی دامنه، پیاده‌سازی اولیه، بازطراحی لایه‌ای و SOLID، نمودارهای UML و مدیریت نسخه با Git</h2>
+    </div>
+
+    <div class="info-card">
+      <table>
+        <tr><th>نام و نام خانوادگی دانشجو</th><td>شروین رجبی</td></tr>
+        <tr><th>شماره دانشجویی</th><td><code>40312024</code></td></tr>
+        <tr><th>نام کاربری GitHub</th><td><code>999clone</code></td></tr>
+        <tr><th>لینک مخزن GitHub</th><td><code>https://github.com/999clone/todo-list-sdp</code></td></tr>
+        <tr><th>استاد درس</th><td>دکتر هانیه فلاح</td></tr>
+        <tr><th>سرتدریسیار</th><td>امیر محمد ذاکر</td></tr>
+        <tr><th>زبان و ابزار ساخت</th><td>Java 17 (آزمایش‌شده روی JDK 23)، Maven 3.9، JUnit 5</td></tr>
+      </table>
+    </div>
+
+    <div class="cover-foot">
+      ارائه‌شده مطابق تمامی مراحل آزمون فردی (۱ تا ۶) — زمستان ۱۴۰۵ / ژانویه ۲۰۲۷
+    </div>
+  </div>
+
+  <!-- ======================= TOC & REQUIREMENTS ======================= -->
+  <h2 class="section-title">فهرست مطالب و معرفی نیازمندی‌ها</h2>
+  <ol class="toc">
+    <li><strong>بخش اول — معرفی پروژه و ۱۲ داستان کاربری همراه با شرایط پذیرش</strong></li>
+    <li><strong>بخش دوم — مرحله ۱: طراحی دامنه (۲۷ داستان دامنه + مدل دامنه)</strong></li>
+    <li><strong>بخش سوم — مرحله ۲: پیاده‌سازی اولیه (v1) و تحلیل بوهای طراحی</strong></li>
+    <li><strong>بخش چهارم — مرحله ۳: بازطراحی معماری لایه‌ای، اصول SOLID، قراردادهای مخزن و تصمیم‌های طراحی</strong></li>
+    <li><strong>بخش پنجم — مقایسه رفتار پیش و پس از بازطراحی و نتایج تست‌های واقعی</strong></li>
+    <li><strong>بخش ششم — مرحله ۴: نمودارهای UML نهایی (Class، Object، Activity، Component، Deployment + ۲ Sequence امتیازی)</strong></li>
+    <li><strong>بخش هفتم — مرحله ۵: مدیریت نسخه با Git، شاخه‌ها و پیام‌های کامیت</strong></li>
+    <li><strong>بخش هشتم — مرحله ۶: راهنمای اجرا و فهرست فایل‌های تحویلی</strong></li>
+  </ol>
+
+  <h3 class="sub-title">خلاصه ۱۲ داستان کاربری و قواعد مشترک</h3>
+  <table>
+    <tr><th style="width:10%">شماره</th><th style="width:24%">عنوان</th><th>شرایط پذیرش کلیدی</th></tr>
+    <tr><td><strong>US 1</strong></td><td>ثبت‌نام</td><td>نام کاربری و رمز عبور الزامی؛ نام کاربری پس از <code>trim()</code> یکتا؛ رمز عبور دست‌کم ۸ نویسه و ذخیره‌سازی به صورت هش.</td></tr>
+    <tr><td><strong>US 2</strong></td><td>ورود</td><td>ورود فقط با نام کاربری و رمز درست؛ در صورت خطا، نمایش پیام مناسب و مهمان ماندن کاربر.</td></tr>
+    <tr><td><strong>US 3</strong></td><td>خروج</td><td>پس از خروج، انجام هر یک از عملیات داستان‌های ۴ تا ۱۲ مستلزم ورود مجدد است.</td></tr>
+    <tr><td><strong>US 4</strong></td><td>ایجاد فهرست</td><td>نام فهرست پس از <code>trim()</code> بین ۱ تا ۴۰ نویسه؛ یکتایی نام برای هر کاربر مستقل.</td></tr>
+    <tr><td><strong>US 5</strong></td><td>مشاهده فهرست‌ها</td><td>نمایش شناسه، نام و تعداد کارهای انجام‌نشده (فهرست خالی با ۰؛ پیام مناسب در نبود فهرست).</td></tr>
+    <tr><td><strong>US 6</strong></td><td>حذف فهرست</td><td>فقط فهرست خالی قابل حذف است؛ حتی یک کار انجام‌شده مانع حذف می‌شود همراه با دلیل رد.</td></tr>
+    <tr><td><strong>US 7</strong></td><td>افزودن کار</td><td>شناسه یکتا، عنوان پس از <code>trim()</code> بین ۱ تا ۸۰ نویسه (تکرار مجاز)، اولویت کم/متوسط/زیاد، مهلت میلادی اختیاری از امروز به بعد، وضعیت اولیه انجام‌نشده.</td></tr>
+    <tr><td><strong>US 8</strong></td><td>مشاهده کارهای فهرست</td><td>نمایش شناسه، عنوان، اولویت، مهلت («بدون مهلت» برای کار فاقد مهلت) و وضعیت؛ پیام مناسب برای فهرست خالی.</td></tr>
+    <tr><td><strong>US 9</strong></td><td>ویرایش کار</td><td>فقط کار انجام‌نشده قابل ویرایش؛ قواعد US 7 برقرار؛ حذف مهلت مجاز؛ اتمیک (اگر یکی نامعتبر بود هیچ تغییری ثبت نشود).</td></tr>
+    <tr><td><strong>US 10</strong></td><td>تغییر وضعیت کار</td><td>انجام‌شده ⇄ انجام‌نشده؛ ثبت مجدد وضعیت فعلی رد شود؛ به‌روزشدن شمارنده فهرست در US 5.</td></tr>
+    <tr><td><strong>US 11</strong></td><td>حذف کار</td><td>مجاز در هر دو وضعیت؛ گرفتن تأیید کاربر پیش از حذف؛ باقی‌ماندن کار در صورت انصراف.</td></tr>
+    <tr><td><strong>US 12</strong></td><td>کارهای عقب‌افتاده</td><td>فقط کارهای انجام‌نشده با مهلت قبل از امروز از همه فهرست‌ها همراه با نام فهرست؛ ترتیب: قدیمی‌ترین مهلت سپس شناسه صعودی.</td></tr>
+  </table>
+  <div class="callout warn">
+    <strong>محدودیت مشترک داستان‌های ۴ تا ۱۲:</strong> هر کاربر فقط به فهرست‌ها و کارهای خودش دسترسی دارد. اگر شناسه‌ای وجود نداشته باشد یا متعلق به فرد دیگری باشد، پیام دقیق <strong>«مورد یافت نشد»</strong> نمایش داده می‌شود. در صورت رد هر عملیات، داده‌ها بدون تغییر می‌مانند.
+  </div>
+
+  <!-- ======================= STAGE 1: DOMAIN DESIGN ======================= -->
+  <h2 class="section-title page-break">مرحله ۱ — طراحی دامنه (Domain Design)</h2>
+  <p>مطابق اصول جزوه <code>Domain Story.pptx</code> (عدم استفاده از شرط داخل یک داستان، حضور یک‌باره هر Actor، فعالیت‌های شماره‌دار و خوانش طبیعی فارسی)، ۲۷ داستان دامنه مجزا شامل تمامی مسیرهای اصلی و جایگزین طراحی شدند و <strong>مستقیماً از سایت رسمی <code>https://egon.io/app/</code> (نسخه <code>3.2.1</code>)</strong> در چهار فرمت <strong>HTML</strong> (اسلایدهای <code>reveal.js</code>)، <strong>PNG</strong>، <strong>SVG</strong> و <strong><code>.egn</code></strong> (قابل ویرایش مجدد در Egon.io) خروجی گرفته شدند.</p>
+
+  <table>
+    <tr><th style="width:14%">داستان کاربری</th><th style="width:20%">مسیر اصلی</th><th>مسیرهای جایگزین</th></tr>
+    <tr><td><strong>US 1</strong> ثبت‌نام</td><td><code>DS-01a</code></td><td><code>DS-01b</code> (ورودی خالی / نام تکراری پس از trim / رمز کوتاه‌تر از ۸ نویسه)</td></tr>
+    <tr><td><strong>US 2</strong> ورود</td><td><code>DS-02a</code></td><td><code>DS-02b</code> (نام کاربری یا رمز نادرست — مهمان ماندن)</td></tr>
+    <tr><td><strong>US 3</strong> خروج</td><td><code>DS-03</code></td><td><code>DS-04c</code> (عدم دسترسی پس از خروج)</td></tr>
+    <tr><td><strong>US 4</strong> ایجاد فهرست</td><td><code>DS-04a</code></td><td><code>DS-04b</code> (طول خارج از ۱–۴۰ یا نام تکراری کاربر)، <code>DS-04c</code></td></tr>
+    <tr><td><strong>US 5</strong> مشاهده فهرست‌ها</td><td><code>DS-05a</code></td><td><code>DS-05b</code> (کاربر فهرستی ندارد)، <code>DS-04c</code></td></tr>
+    <tr><td><strong>US 6</strong> حذف فهرست</td><td><code>DS-06a</code></td><td><code>DS-06b</code> (فهرست غیرخالی حتی با کار انجام‌شده)، <code>DS-06c</code> / <code>DS-ERR</code> («مورد یافت نشد»)</td></tr>
+    <tr><td><strong>US 7</strong> افزودن کار</td><td><code>DS-07a</code></td><td><code>DS-07b</code> (عنوان/اولویت/مهلت نامعتبر)، <code>DS-ERR</code></td></tr>
+    <tr><td><strong>US 8</strong> مشاهده کارهای فهرست</td><td><code>DS-08a</code></td><td><code>DS-08b</code> (فهرست خالی)، <code>DS-ERR</code></td></tr>
+    <tr><td><strong>US 9</strong> ویرایش کار</td><td><code>DS-09a</code></td><td><code>DS-09b</code> (کار انجام‌شده)، <code>DS-09c</code> (مقدار نامعتبر و حفظ اتمیک داده‌ها)، <code>DS-ERR</code></td></tr>
+    <tr><td><strong>US 10</strong> تغییر وضعیت کار</td><td><code>DS-10a</code></td><td><code>DS-10b</code> (رد ثبت مجدد وضعیت فعلی)، <code>DS-ERR</code></td></tr>
+    <tr><td><strong>US 11</strong> حذف کار</td><td><code>DS-11a</code></td><td><code>DS-11b</code> (انصراف کاربر از حذف)، <code>DS-ERR</code></td></tr>
+    <tr><td><strong>US 12</strong> کارهای عقب‌افتاده</td><td><code>DS-12a</code></td><td><code>DS-12b</code> (نبود کار عقب‌افتاده)</td></tr>
+  </table>
+
+  <h3 class="sub-title">جدول مدل دامنه (موجودیت‌ها، اشیای مقداری، فیلدها و متدها)</h3>
+  <table>
+    <tr><th style="width:14%">نام کلاس</th><th style="width:11%">نقش DDD</th><th style="width:27%">فیلدها</th><th>امضای متدهای کلیدی و ناوردای دامنه</th></tr>
+    <tr>
+      <td><code>User</code></td><td>Entity</td>
+      <td><code>id: long</code><br/><code>username: Username</code><br/><code>passwordHash: String</code><br/><code>createdAt: LocalDateTime</code></td>
+      <td><code>getId()</code>, <code>getUsername()</code>, <code>getPasswordHash()</code>, <code>copy()</code><br/>هویت با <code>id</code>؛ رمز خام هیچ‌گاه ذخیره و در <code>toString()</code> نمایش داده نمی‌شود.</td>
+    </tr>
+    <tr>
+      <td><code>TodoList</code></td><td>Entity</td>
+      <td><code>id: long</code>, <code>ownerId: long</code><br/><code>name: String</code><br/><code>createdAt: LocalDateTime</code></td>
+      <td><code>normalizeAndValidateName(String): String</code>، <code>isOwnedBy(long)</code>، <code>rename(String)</code>، <code>copy()</code><br/>طول نام پس از <code>trim()</code> دقیقاً ۱ تا ۴۰ نویسه.</td>
+    </tr>
+    <tr><td><code>Task</code></td><td>Entity</td>
+      <td><code>id, listId, ownerId: long</code><br/><code>title: String</code>, <code>priority: Priority</code><br/><code>dueDate: LocalDate [0..1]</code><br/><code>status: TaskStatus</code><br/><code>createdAt: LocalDateTime</code></td>
+      <td><code>restore(long id, long listId, long ownerId, String rawTitle, Priority priority, LocalDate dueDate, TaskStatus status, LocalDateTime createdAt): Task</code>, <code>normalizeAndValidateTitle(String)</code>, <code>validateDueDate(LocalDate, LocalDate)</code>, <code>isEditable()</code>, <code>isOverdue(LocalDate)</code>, <code>updateDetails(...)</code>, <code>changeStatus(TaskStatus)</code>, <code>copy()</code><br/>طول عنوان با <code>codePointCount</code> (۱–۸۰)؛ ویرایش اتمیک فقط در <code>NOT_DONE</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Username</code></td><td>Value Object</td>
+      <td><code>value: String</code><br/><code>canonical: String</code></td>
+      <td>تغییرناپذیر؛ <code>trim()</code> و رد مقدار خالی؛ برابری بدون حساسیت به بزرگی/کوچکی حروف.</td>
+    </tr>
+    <tr>
+      <td><code>DueDateUpdate</code></td><td>Value Object</td>
+      <td><code>kind: KEEP|CLEAR|SET</code><br/><code>date: LocalDate [0..1]</code></td>
+      <td><code>keep()</code>، <code>clear()</code>، <code>set(LocalDate)</code>؛ رفع ابهام سه‌گانه در داستان کاربری ۹.</td>
+    </tr>
+    <tr>
+      <td><code>TodoListSummary</code></td><td>Value Object</td>
+      <td><code>listId: long</code>, <code>name: String</code><br/><code>pendingTaskCount: int</code></td>
+      <td>طرح‌ریزی (Projection) تغییرناپذیر خروجی US 5.</td>
+    </tr>
+    <tr>
+      <td><code>OverdueTaskItem</code></td><td>Value Object</td>
+      <td><code>taskId, listId: long</code>, <code>listName, title: String</code>, <code>priority, dueDate, status</code></td>
+      <td>طرح‌ریزی تغییرناپذیر خروجی US 12 همراه با نام فهرست.</td>
+    </tr>
+    <tr>
+      <td><code>Priority</code> / <code>TaskStatus</code></td><td>Enum</td>
+      <td><code>LOW/MEDIUM/HIGH</code><br/><code>NOT_DONE/DONE</code></td>
+      <td><code>getPersianLabel(): String</code> برای نمایش خوانای فارسی در CLI.</td>
+    </tr>
+  </table>
+
+  <h3 class="sub-title">روابط و تعدد در مدل دامنه</h3>
+  <ul>
+    <li><code>User "1" *-- "1" Username</code> (Composition — هر کاربر دقیقاً یک نام کاربری معتبر دارد.)</li>
+    <li><code>User "1" -- "0..*" TodoList</code> (Ownership با <code>ownerId</code> — هر فهرست متعلق به دقیقاً یک کاربر است.)</li>
+    <li><code>TodoList "1" o-- "0..*" Task</code> (Aggregation با <code>listId</code> — حذف فهرست تنها در صورت صفر بودن کل کارها مجاز است.)</li>
+    <li><code>Task "0..*" --&gt; "1" Priority</code> و <code>Task "0..*" --&gt; "1" TaskStatus</code> و <code>Task "0..*" --&gt; "0..1" LocalDate</code> (مهلت اختیاری).</li>
+  </ul>
+
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">مدل دامنه (Domain Model) — مرحله ۱</h3>
+      <div class="uml-frame">
+        <img src="diagrams/domain-model.png" alt="مدل دامنه (Domain Model) — مرحله ۱"/>
+      </div>
+      <p class="diagram-caption">شکل ۱: نمودار مدل دامنه شامل موجودیت‌ها، اشیای مقداری، شمارنده‌ها، استثناهای دامنه، فیلدها، امضای متدها و تعدد روابط.</p>
+    </div>
+
+  <div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۱ — ثبت‌نام موفق</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱ - ثبت‌نام موفق.png" alt="یوزر استوری ۱ - ثبت‌نام موفق"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۱ (۱) — ثبت‌نام ناموفق (نام تکراری یا ورودی نامعتبر)</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱ - ثبت‌نام ناموفق.png" alt="یوزر استوری ۱ - ثبت‌نام ناموفق"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۲ — ورود موفق به حساب کاربری</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۲ - ورود موفق.png" alt="یوزر استوری ۲ - ورود موفق"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۲ (۱) — ورود ناموفق (اطلاعات نادرست)</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۲ - ورود ناموفق.png" alt="یوزر استوری ۲ - ورود ناموفق"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۳ — خروج از حساب کاربری</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۳ - خروج از حساب کاربری.png" alt="یوزر استوری ۳ - خروج از حساب کاربری"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>محدودیت مشترک — عدم دسترسی مهمان به داستان‌های ۴ تا ۱۲</strong>
+              </div>
+              <img src="domain-stories/pngs/محدودیت مشترک - عدم دسترسی مهمان.png" alt="محدودیت مشترک - عدم دسترسی مهمان"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۴ — ایجاد فهرست جدید موفق</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۴ - ایجاد فهرست موفق.png" alt="یوزر استوری ۴ - ایجاد فهرست موفق"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۴ (۱) — ایجاد فهرست ناموفق (نام نامعتبر یا تکراری)</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۴ - ایجاد فهرست ناموفق.png" alt="یوزر استوری ۴ - ایجاد فهرست ناموفق"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۵ — مشاهده فهرست‌ها و تعداد کارهای انجام‌نشده</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۵ - مشاهده فهرست‌ها.png" alt="یوزر استوری ۵ - مشاهده فهرست‌ها"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۵ (۱) — مشاهده فهرست‌ها وقتی فهرستی وجود ندارد</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۵ - نبود فهرست.png" alt="یوزر استوری ۵ - نبود فهرست"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۶ — حذف فهرست خالی موفق</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۶ - حذف فهرست خالی موفق.png" alt="یوزر استوری ۶ - حذف فهرست خالی موفق"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۶ (۱) — رد حذف فهرست غیرخالی (حتی با کار انجام‌شده)</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۶ - رد حذف فهرست غیرخالی.png" alt="یوزر استوری ۶ - رد حذف فهرست غیرخالی"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۶ (۲) — عدم وجود فهرست یا تعلق به کاربر دیگر</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۶ - فهرست یافت نشد.png" alt="یوزر استوری ۶ - فهرست یافت نشد"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۷ — افزودن کار جدید موفق</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۷ - افزودن کار موفق.png" alt="یوزر استوری ۷ - افزودن کار موفق"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۷ (۱) — افزودن کار ناموفق (ورودی نامعتبر)</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۷ - افزودن کار ناموفق.png" alt="یوزر استوری ۷ - افزودن کار ناموفق"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۸ — مشاهده کارهای یک فهرست</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۸ - مشاهده کارهای فهرست.png" alt="یوزر استوری ۸ - مشاهده کارهای فهرست"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۸ (۱) — مشاهده کارهای یک فهرست خالی</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۸ - فهرست خالی.png" alt="یوزر استوری ۸ - فهرست خالی"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۹ — ویرایش کار انجام‌نشده موفق</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۹ - ویرایش کار موفق.png" alt="یوزر استوری ۹ - ویرایش کار موفق"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۹ (۱) — رد ویرایش کار انجام‌شده</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۹ - رد ویرایش کار انجام‌شده.png" alt="یوزر استوری ۹ - رد ویرایش کار انجام‌شده"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۹ (۲) — رد ویرایش نامعتبر (عدم ثبت هیچ تغییری)</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۹ - رد ویرایش نامعتبر.png" alt="یوزر استوری ۹ - رد ویرایش نامعتبر"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۱۰ — تغییر وضعیت کار موفق</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱۰ - تغییر وضعیت کار موفق.png" alt="یوزر استوری ۱۰ - تغییر وضعیت کار موفق"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۱۰ (۱) — رد ثبت مجدد وضعیت فعلی کار</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱۰ - رد وضعیت تکراری.png" alt="یوزر استوری ۱۰ - رد وضعیت تکراری"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۱۱ — حذف کار با تأیید کاربر</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱۱ - حذف کار با تأیید.png" alt="یوزر استوری ۱۱ - حذف کار با تأیید"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۱۱ (۱) — انصراف کاربر از حذف کار</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱۱ - انصراف از حذف کار.png" alt="یوزر استوری ۱۱ - انصراف از حذف کار"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-happy">مسیر اصلی</span>
+                <strong>یوزر استوری ۱۲ — مشاهده کارهای عقب‌افتاده از همه فهرست‌ها</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱۲ - مشاهده کارهای عقب‌افتاده.png" alt="یوزر استوری ۱۲ - مشاهده کارهای عقب‌افتاده"/>
+            </div>
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>یوزر استوری ۱۲ (۱) — نبود کار عقب‌افتاده</strong>
+              </div>
+              <img src="domain-stories/pngs/یوزر استوری ۱۲ - نبود کار عقب‌افتاده.png" alt="یوزر استوری ۱۲ - نبود کار عقب‌افتاده"/>
+            </div></div>
+<div class="ds-page">
+            <div class="ds-card">
+              <div class="ds-meta">
+                <span class="badge b-alt">مسیر جایگزین</span>
+                <strong>محدودیت مشترک — شناسه ناموجود یا متعلق به کاربر دیگر</strong>
+              </div>
+              <img src="domain-stories/pngs/محدودیت مشترک - مورد یافت نشد.png" alt="محدودیت مشترک - مورد یافت نشد"/>
+            </div></div>
+
+  <!-- ======================= STAGE 2: V1 BASELINE ======================= -->
+  <h2 class="section-title page-break">مرحله ۲ — پیاده‌سازی اولیه (v1 Baseline)</h2>
+  <p>در نسخه اولیه (ثبت‌شده روی شاخه <code>feat/initial-implementation</code>)، برنامه به زبان جاوا با رابط خط فرمان و ذخیره‌سازی درون‌حافظه‌ای ساخته شد و چهار بخش <code>model</code>، <code>service</code>، <code>cli</code> و <code>Main</code> از یکدیگر جدا شدند. تمامی ۱۲ داستان کاربری در این نسخه کارکردی بوده و با ۴ تست جامع در <code>BaselineBehaviorTest</code> تأیید شدند.</p>
+  <div class="two-col">
+    <div class="mini-box">
+      <h4>ساختار نسخه اولیه (v1)</h4>
+      <ul>
+        <li><code>Main.java</code> — ایجاد <code>InMemoryDataStore</code> و سرویس‌ها</li>
+        <li><code>model/*</code> — موجودیت‌ها، Value Objectها، Enumها و Exceptionها</li>
+        <li><code>service/InMemoryDataStore.java</code> — یک کلاس واحد حاوی همه Mapها</li>
+        <li><code>service/AuthService.java</code> — احراز هویت + هش درون‌خطی SHA-256</li>
+        <li><code>service/TodoListService.java</code> و <code>TaskService.java</code></li>
+        <li><code>cli/ConsoleApp.java</code> — منوی یکپارچه مهمان و کاربر</li>
+      </ul>
+    </div>
+    <div class="mini-box">
+      <h4>بوهای طراحی (Design Smells) شناسایی‌شده در v1</h4>
+      <ul>
+        <li><strong>SRP:</strong> هم‌آمیزی احراز هویت با هش رمز در <code>AuthService</code> و تجمع همه منوها و نشست و قالب‌بندی در <code>ConsoleApp</code>.</li>
+        <li><strong>DIP:</strong> وابستگی مستقیم سرویس‌ها به <code>InMemoryDataStore</code> عینی و فراخوانی مستقیم <code>LocalDate.now()</code>.</li>
+        <li><strong>ISP:</strong> نمایش تمام Mapهای کاربران، فهرست‌ها و کارها به هر سه سرویس در یک کلاس چاق.</li>
+        <li><strong>OCP:</strong> دشواری تغییر الگوریتم هش، معیار مرتب‌سازی عقب‌افتاده‌ها یا افزودن منو بدون ویرایش کدهای موجود.</li>
+        <li><strong>Contract:</strong> نبود قرارداد مخزن و نبود تمایز میان نتیجه خالی و خطای دسترسی به داده (<code>DataAccessException</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ======================= STAGE 3: REFACTORING & SOLID ======================= -->
+  <h2 class="section-title page-break">مرحله ۳ — بازطراحی معماری لایه‌ای و پنج اصل SOLID</h2>
+  <p>در شاخه <code>refactor/layered-solid-architecture</code>، پروژه با حفظ کامل رفتار دامنه به یک معماری لایه‌ای واقعی (<code>cli</code> → <code>service</code> → <code>repository</code> همراه با <code>model</code> خالص و <code>Main</code> به عنوان Composition Root) بازطراحی شد. هیچ انتزاع اضافه‌ای بدون نیاز واقعی (<code>Needless Complexity</code>) ایجاد نشده است.</p>
+
+  <h3 class="sub-title">۳.۱. مسئولیت لایه‌های CLI، Service و Repository به ازای هر داستان کاربری</h3>
+  <table>
+    <tr><th style="width:12%">داستان</th><th style="width:29%">مسئولیت CLI</th><th style="width:31%">مسئولیت Service</th><th style="width:28%">مسئولیت Repository</th></tr>
+    <tr><td><strong>US 1</strong> ثبت‌نام</td><td><code>GuestMenuHandler</code> خواندن نام کاربری/رمز و نمایش نتیجه یا خطا.</td><td><code>AuthService.register</code>: اعتبارسنجی رمز ≥ ۸، کنترل یکتایی، هش نمک‌دار با <code>PasswordHasher</code>.</td><td><code>UserRepository</code>: <code>existsByUsername</code>, <code>nextId</code>, <code>save</code>.</td></tr>
+    <tr><td><strong>US 2</strong> ورود</td><td><code>GuestMenuHandler</code>: فراخوانی <code>SessionContext.login</code> فقط در موفقیت.</td><td><code>AuthService.login</code>: بازیابی و تطبیق هش با پیام خطای یکپارچه.</td><td><code>UserRepository.findByUsername</code> (خالی: <code>Optional.empty</code>).</td></tr>
+    <tr><td><strong>US 3</strong> خروج</td><td><code>AuthenticatedMenuHandler</code>: <code>logout()</code> و گارد <code>requireAuthenticatedUserId()</code>.</td><td><code>AuthService</code> بی‌حالت می‌ماند.</td><td>عملیات داده‌ای ندارد.</td></tr>
+    <tr><td><strong>US 4</strong> ایجاد فهرست</td><td><code>ListMenuHandler.createList</code> دریافت نام فهرست.</td><td><code>TodoListService.createList</code>: اعتبارسنجی ۱–۴۰ و یکتایی برای کاربر.</td><td><code>TodoListRepository</code>: <code>existsByOwnerIdAndCanonicalName</code>, <code>nextId</code>, <code>save</code>.</td></tr>
+    <tr><td><strong>US 5</strong> مشاهده فهرست‌ها</td><td><code>ConsoleView.showListSummaries</code> (صفر برای خالی / پیام نبود فهرست).</td><td><code>TodoListService.getUserLists</code>: محاسبه پویای کارهای <code>NOT_DONE</code>.</td><td><code>TodoListRepository.findAllByOwnerId</code> و <code>TaskRepository.countByListIdAndStatus</code>.</td></tr>
+    <tr><td><strong>US 6</strong> حذف فهرست</td><td><code>ListMenuHandler.deleteList</code> خواندن شناسه عددی.</td><td><code>TodoListService.deleteList</code>: کنترل مالکیت و خالی بودن کامل (حتی <code>DONE</code>).</td><td><code>TodoListRepository</code>: <code>findById</code>, <code>deleteById</code> و <code>TaskRepository.countByListId</code>.</td></tr>
+    <tr><td><strong>US 7</strong> افزودن کار</td><td><code>TaskMenuHandler.addTask</code> + <code>InputHelper</code> (تاریخ میلادی دقیق و اولویت).</td><td><code>TaskService.addTask</code>: کنترل مالکیت فهرست و ساخت کار <code>NOT_DONE</code> با <code>Clock</code>.</td><td><code>TodoListRepository.findById</code> و <code>TaskRepository</code>: <code>nextId</code>, <code>save</code>.</td></tr>
+    <tr><td><strong>US 8</strong> کارهای فهرست</td><td><code>ConsoleView.showTasks</code> (نمایش «بدون مهلت» و پیام خالی).</td><td><code>TaskService.getTasksInList</code>: کنترل مالکیت فهرست.</td><td><code>TodoListRepository.findById</code> و <code>TaskRepository.findByListIdAndOwnerId</code>.</td></tr>
+    <tr><td><strong>US 9</strong> ویرایش کار</td><td><code>TaskMenuHandler.editTask</code>: نمایش خلاصه و ساخت <code>DueDateUpdate</code>.</td><td><code>TaskService.editTask</code> + <code>Task.updateDetails</code>: فقط <code>NOT_DONE</code> و اتمیک.</td><td><code>TaskRepository</code>: <code>findById</code>, <code>save</code>.</td></tr>
+    <tr><td><strong>US 10</strong> تغییر وضعیت</td><td><code>TaskMenuHandler.changeStatus</code> تجزیه وضعیت.</td><td><code>TaskService.changeTaskStatus</code> + <code>Task.changeStatus</code>: رد وضعیت فعلی.</td><td><code>TaskRepository</code>: <code>findById</code>, <code>save</code>.</td></tr>
+    <tr><td><strong>US 11</strong> حذف کار</td><td><code>TaskMenuHandler.deleteTask</code>: مالکیت پیش از درخواست تأیید کاربر.</td><td><code>TaskService.deleteTask</code>: حذف فقط در <code>confirmed == true</code>.</td><td><code>TaskRepository</code>: <code>findById</code>, <code>deleteById</code>.</td></tr>
+    <tr><td><strong>US 12</strong> عقب‌افتاده‌ها</td><td><code>ConsoleView.showOverdueTasks</code> (همراه با نام فهرست یا پیام خالی).</td><td><code>TaskService.getOverdueTasks</code>: فیلتر با <code>Clock</code> و مرتب‌سازی با <code>TaskSortStrategy</code>.</td><td><code>TodoListRepository.findAllByOwnerId</code> و <code>TaskRepository.findAllByOwnerId</code>.</td></tr>
+  </table>
+
+  <h3 class="sub-title">۳.۲. پیاده‌سازی پنج اصل SOLID (بدون Complexity Needless)</h3>
+  <table>
+    <tr><th style="width:12%">اصل</th><th>نحوه پیاده‌سازی واقعی در کد نهایی</th></tr>
+    <tr><td><strong>SRP</strong></td><td>تفکیک <code>SaltedSha256PasswordHasher</code> از <code>AuthService</code>؛ جداسازی <code>SessionContext</code>، <code>ConsoleView</code>، <code>InputHelper</code>، <code>GuestMenuHandler</code>، <code>AuthenticatedMenuHandler</code>، <code>ListMenuHandler</code> و <code>TaskMenuHandler</code> در لایه <code>cli</code>؛ جداسازی مدل خالص از ذخیره‌سازی.</td></tr>
+    <tr><td><strong>OCP</strong></td><td>افزودن منوی جدید با پیاده‌سازی <code>MenuHandler</code> بدون تغییر <code>ConsoleApp</code>؛ تغییر الگوریتم هش با پیاده‌سازی <code>PasswordHasher</code> بدون تغییر <code>AuthService</code>؛ افزودن معیار مرتب‌سازی جدید با پیاده‌سازی <code>TaskSortStrategy</code> بدون تغییر <code>TaskService</code>.</td></tr>
+    <tr><td><strong>LSP</strong></td><td>کلاس انتزاعی <code>RepositoryContractTest</code> قرارداد پایه (پیش‌شرط، پس‌شرط، snapshot isolation و نتیجه خالی) را روی هر پیاده‌سازی مخزن می‌سنجد؛ تمامی پیاده‌سازی‌های <code>MenuHandler</code> و <code>TaskSortStrategy</code> کاملاً جایگزین‌پذیرند.</td></tr>
+    <tr><td><strong>ISP</strong></td><td>به‌جای یک <code>DataStore</code> یا <code>BaseRepository</code> چاق، سه واسط کوچک <code>UserRepository</code>، <code>TodoListRepository</code> و <code>TaskRepository</code> فقط متدهای واقعی نیاز سرویس‌ها را تعریف می‌کنند (مثلاً <code>UserRepository</code> متد <code>deleteById</code> ندارد).</td></tr>
+    <tr><td><strong>DIP</strong></td><td>سرویس‌ها فقط به واسط‌های مخزن، <code>PasswordHasher</code>، <code>TaskSortStrategy</code> و <code>Clock</code> وابسته‌اند و همه را از طریق سازنده دریافت می‌کنند. <code>cli</code> تنها به سرویس‌ها وابسته است و <code>Main</code> یگانه Composition Root است. این مرزها به صورت خودکار در <code>SolidArchitectureTest</code> تست می‌شوند.</td></tr>
+  </table>
+
+  <h3 class="sub-title">۳.۳. قرارداد متدهای مخازن و تمایز نتیجه خالی از خطای دسترسی به داده</h3>
+  <div class="callout ok">
+    <strong>قاعده کلیدی قرارداد:</strong>
+    <ul>
+      <li><strong>نتیجه خالی (Empty Result):</strong> جست‌وجو با موفقیت کامل شده ولی رکوردی منطبق نیست ← بازگشت <code>Optional.empty()</code> یا لیست تغییرناپذیر خالی <code>List.of()</code> (هرگز <code>null</code> برگردانده نمی‌شود و خطا پرتاب نمی‌گردد).</li>
+      <li><strong>خطای دسترسی به داده (Data Access Error):</strong> مخزن به دلیل خطای زیرساختی/ذخیره‌سازی قادر به اتمام عملیات نیست ← پرتاب <code>DataAccessException</code>. این خطا در <code>ConsoleApp</code> جدا از <code>DomainException</code> گرفته می‌شود و هرگز با پیام <strong>«مورد یافت نشد»</strong> اشتباه گرفته نمی‌شود.</li>
+      <li><strong>ایزوله‌سازی Snapshot:</strong> همه پیاده‌سازی‌های درون‌حافظه‌ای با <code>copy()</code> اشیای جداگانه ذخیره و برمی‌گردانند تا تغییر خارجی بدون <code>save()</code> داده ذخیره‌شده را مخدوش نکند.</li>
+    </ul>
+  </div>
+  <table>
+    <tr><th style="width:18%">واسط مخزن</th><th style="width:45%">متدهای قرارداد (مستندشده در Javadoc)</th><th>قرارداد خالی / خطا</th></tr>
+    <tr>
+      <td><code>UserRepository</code></td>
+      <td><code>nextId(): long</code>، <code>findById(long): Optional&lt;User&gt;</code>، <code>findByUsername(Username): Optional&lt;User&gt;</code>، <code>existsByUsername(Username): boolean</code>، <code>save(User): User</code></td>
+      <td>نبود کاربر ← <code>Optional.empty()</code> / <code>false</code>؛ خطای مخزن ← <code>DataAccessException</code>.</td>
+    </tr>
+    <tr>
+      <td><code>TodoListRepository</code></td>
+      <td><code>nextId(): long</code>، <code>findById(long): Optional&lt;TodoList&gt;</code>، <code>findAllByOwnerId(long): List&lt;TodoList&gt;</code>، <code>existsByOwnerIdAndCanonicalName(long, String): boolean</code>، <code>save(TodoList): TodoList</code>، <code>deleteById(long): boolean</code></td>
+      <td>نبود فهرست ← <code>Optional.empty()</code> / <code>[]</code> / <code>false</code>؛ خطای مخزن ← <code>DataAccessException</code>.</td>
+    </tr>
+    <tr>
+      <td><code>TaskRepository</code></td>
+      <td><code>nextId(): long</code>، <code>findById(long): Optional&lt;Task&gt;</code>، <code>findByListIdAndOwnerId(long, long): List&lt;Task&gt;</code>، <code>findAllByOwnerId(long): List&lt;Task&gt;</code>، <code>countByListId(long): long</code>، <code>countByListIdAndStatus(long, TaskStatus): long</code>، <code>save(Task): Task</code>، <code>deleteById(long): boolean</code></td>
+      <td>نبود کار ← <code>Optional.empty()</code> / <code>[]</code> / <code>0L</code> / <code>false</code>؛ خطای مخزن ← <code>DataAccessException</code>.</td>
+    </tr>
+  </table>
+
+  <h3 class="sub-title">۳.۴. تصمیم‌های طراحی کلیدی (Design Decisions / Mini-ADRs)</h3>
+  <ol>
+    <li><strong>شناسه عددی صعودی (<code>long</code>):</strong> به جای UUID، از شمارنده صعودی مثبت در مخزن‌ها استفاده شد تا مرتب‌سازی صعودی شناسه در US 12 طبیعی و خوانا و ورود شناسه در CLI ساده باشد.</li>
+    <li><strong>تزریق <code>Clock</code>:</strong> برای حذف وابستگی پنهان به زمان سیستم در US 7، US 9 و US 12؛ در اجرا <code>Clock.systemDefaultZone()</code> و در تست‌ها <code>Clock.fixed(...)</code> تزریق می‌شود.</li>
+    <li><strong>هش نمک‌دار (Salted SHA-256):</strong> قالب <code>saltHex:digestHex</code> با مقایسه زمان-ثابت (<code>MessageDigest.isEqual</code>) و عدم نمایش در <code>toString()</code>.</li>
+    <li><strong>یکسان‌سازی پیام‌های امنیتی:</strong> هم در خطای ورود (عدم افشای وجود نام کاربری) و هم در عدم مالکیت یا نبود شناسه (پیام دقیق <code>«مورد یافت نشد»</code>).</li>
+    <li><strong><code>DueDateUpdate</code> و اتمیک بودن ویرایش:</strong> سه‌حالت صریح <code>KEEP</code>، <code>CLEAR</code>، <code>SET</code>؛ اعتبارسنجی کامل تمام فیلدها پیش از تغییر حتی یک فیلد در <code>Task.updateDetails</code>.</li>
+    <li><strong>محاسبه پویای کارهای باقی‌مانده:</strong> در US 5 تعداد <code>NOT_DONE</code> مستقیماً از <code>TaskRepository</code> خوانده می‌شود تا هیچ‌گاه با US 10 یا US 11 ناهماهنگ نشود.</li>
+    <li><strong>عدم حساسیت به بزرگی/کوچکی حروف در <code>Username</code> و نام فهرست:</strong> پس از <code>trim()</code>، مقدار اصلی برای نمایش حفظ و <code>toLowerCase(Locale.ROOT)</code> برای یکتایی استفاده می‌شود تا از نام‌های هم‌ظاهر تکراری جلوگیری شود.</li>
+    <li><strong>شمارش نویسه‌های واقعی Unicode (<code>codePointCount</code>):</strong> در اعتبارسنجی طول رمز عبور (<code>AuthService</code>)، نام فهرست (<code>TodoList</code>) و عنوان کار (<code>Task</code>) به‌جای <code>String.length()</code> (که ایموجی‌ها را دو نویسه می‌شمارد) از <code>codePointCount</code> استفاده شده است.</li>
+    <li><strong>اعتبارسنجی پیش از تخصیص شناسه و اولویت مالکیت:</strong> در عملیات ایجاد، ابتدا مالکیت و تمام قواعد ورودی بررسی و فقط پس از موفقیت <code>nextId()</code> فراخوانی می‌شود تا هیچ شناسه‌ای در عملیات ردشده مصرف نشود. همچنین در داستان‌های ۷ و ۱۰ (و ۹ و ۱۱)، وجود و مالکیت شناسه پیش از خواندن/تجزیه بقیه ورودی‌ها بررسی می‌شود. در ویرایش بدون تغییر واقعی (همه فیلدها Enter)، پیام صادقانه <code>«هیچ تغییری اعمال نشد.»</code> نمایش داده می‌شود.</li>
+    <li><strong>توسعه‌پذیری آینده به مخزن ماندگار (خارج از نمودار Deployment فعلی):</strong> نمودار استقرار مطابق دقیق پیاده‌سازی فعلی (ذخیره‌سازی درون‌حافظه‌ای درون JVM) رسم شده است؛ اما به دلیل جداسازی واسط‌های مخزن (<code>UserRepository</code>، <code>TodoListRepository</code>، <code>TaskRepository</code>) و تست قراردادی مشترک (<code>RepositoryContractTest</code>)، در آینده می‌توان پیاده‌سازی SQL/File/JSON را بدون تغییر لایه سرویس جایگزین کرد.</li>
+  </ol>
+
+  <!-- ======================= BEHAVIOR EQUIVALENCE ======================= -->
+  <h2 class="section-title page-break">مقایسه رفتار پیش و پس از بازطراحی (v1 در برابر v2)</h2>
+  <p>یک سناریوی تعاملی یکسان از طریق ورودی/خروجی استاندارد UTF-8 روی هر دو نسخه <strong>v1</strong> (پیش از بازطراحی) و <strong>v2</strong> (پس از بازطراحی) اجرا شد. تمامی ۱۷ پیام و رفتار کلیدی به صورت یکسان تأیید شدند:</p>
+  <table>
+    <tr><th style="width:12%">داستان</th><th style="width:36%">رفتار نسخه اولیه (v1)</th><th style="width:36%">رفتار نسخه نهایی (v2)</th><th style="width:16%">وضعیت تطابق</th></tr>
+    <tr><td><strong>US 1</strong></td><td><code>trim()</code>، رد نام تکراری، رد رمز &lt; ۸ و هش نمک‌دار.</td><td>همان رفتار دقیقاً از طریق <code>PasswordHasher</code> و <code>UserRepository</code>.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 2</strong></td><td>ورود با رمز درست؛ رد اطلاعات نادرست و مهمان ماندن.</td><td>همان رفتار دقیقاً؛ پیام خطای یکپارچه بدون نشت وجود کاربر.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 3</strong></td><td>پاکسازی <code>currentUser</code> و بازگشت به منوی مهمان.</td><td>همان رفتار از طریق <code>SessionContext.logout()</code> و گارد احراز هویت.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 4</strong></td><td>طول ۱–۴۰ پس از <code>trim()</code>، یکتایی به ازای کاربر.</td><td>همان رفتار با <code>TodoListRepository</code>.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 5</strong></td><td>نمایش شناسه، نام، شمارنده (صفر برای خالی) و پیام نبود فهرست.</td><td>همان رفتار از طریق <code>ConsoleView</code> و شمارش پویا در مخزن.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 6</strong></td><td>حذف فقط فهرست خالی؛ ممانعت کار <code>DONE</code>؛ «مورد یافت نشد».</td><td>همان رفتار دقیقاً.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 7</strong></td><td>عنوان ۱–۸۰ (تکرار مجاز)، اولویت ۳گانه، مهلت ≥ امروز، اولیه <code>NOT_DONE</code>.</td><td>همان رفتار با <code>Clock</code> تزریق‌شده و تاریخ دقیق <code>STRICT</code>.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 8</strong></td><td>نمایش کامل + «بدون مهلت» + پیام خالی.</td><td>همان رفتار (برچسب نمایشی به <code>ConsoleView</code> منتقل شد).</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 9</strong></td><td>فقط <code>NOT_DONE</code>، حذف مهلت مجاز، اتمیک در خطا.</td><td>همان رفتار + نمایش خلاصه وضعیت فعلی پیش از ویرایش (بهبود جزئی UX).</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 10</strong></td><td>رد وضعیت فعلی؛ تغییر وضعیت و به‌روزشدن شمارنده US 5.</td><td>همان رفتار دقیقاً.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 11</strong></td><td>مجاز در هر دو وضعیت؛ تأیید کاربر؛ باقی ماندن در انصراف.</td><td>همان رفتار دقیقاً.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+    <tr><td><strong>US 12</strong></td><td>فقط <code>NOT_DONE</code> با مهلت قبل از امروز + نام فهرست؛ مرتب مهلت/شناسه.</td><td>همان رفتار با <code>TaskSortStrategy</code> قابل گسترش.</td><td><span class="badge b-happy">یکسان ✓</span></td></tr>
+  </table>
+
+  <h3 class="sub-title">خلاصه خروجی واقعی تست‌های خودکار Maven (JUnit 5)</h3>
+  <pre class="ltr">[INFO] Running org.example.AuthServiceTest          -&gt; Tests run: 3, Failures: 0, Errors: 0
+[INFO] Running org.example.CliEndToEndFlowTest      -&gt; Tests run: 1, Failures: 0, Errors: 0
+[INFO] Running org.example.InMemoryRepositoryContractTest -&gt; Tests run: 3, Failures: 0, Errors: 0
+[INFO] Running org.example.SolidArchitectureTest    -&gt; Tests run: 3, Failures: 0, Errors: 0
+[INFO] Running org.example.TaskServiceTest          -&gt; Tests run: 4, Failures: 0, Errors: 0
+[INFO] Running org.example.TodoListServiceTest      -&gt; Tests run: 3, Failures: 0, Errors: 0
+[INFO] Results: Tests run: 17, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS</pre>
+
+  <h3 class="sub-title">گزیده خروجی واقعی اجرای تعاملی CLI (نسخه نهایی v2)</h3>
+  <pre>===================================================
+     سامانه مدیریت کارهای روزانه (To Do List)     
+===================================================
+ثبت‌نام با موفقیت انجام شد. شناسه کاربر: 1
+⚠ این نام کاربری قبلاً ثبت شده است.
+⚠ رمز عبور باید دست‌کم ۸ نویسه داشته باشد.
+⚠ نام کاربری یا رمز عبور نادرست است.
+خوش آمدید، alice!
+شما هنوز هیچ فهرستی ایجاد نکرده‌اید.
+فهرست با شناسه 1 ایجاد شد.   (دانشگاه)
+فهرست با شناسه 2 ایجاد شد.   (شخصی)
+⚠ شما قبلاً فهرستی با این نام ایجاد کرده‌اید.
+کار با شناسه 1 اضافه شد.     (بدون مهلت)
+⚠ مهلت کار باید یک تاریخ معتبر میلادی از امروز به بعد باشد.
+شناسه: 1 | عنوان: پروژه جاوا | اولویت: زیاد | مهلت: بدون مهلت | وضعیت: انجام‌نشده
+این فهرست هیچ کاری ندارد.
+⚠ وضعیت فعلی کار همین مقدار است و تغییری ثبت نشد.
+⚠ فقط کارهای انجام‌نشده قابل ویرایش هستند.
+⚠ فقط فهرست خالی قابل حذف است؛ وجود حتی یک کار (حتی کار انجام‌شده) مانع حذف فهرست می‌شود.
+حذف کار لغو شد؛ کار در فهرست باقی ماند.
+کار با موفقیت حذف شد.
+فهرست با موفقیت حذف شد.
+⚠ مورد یافت نشد
+هیچ کار عقب‌افتاده‌ای وجود ندارد.
+با موفقیت از حساب کاربری خارج شدید.</pre>
+
+  <!-- ======================= STAGE 4: UML DIAGRAMS ======================= -->
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">مرحله ۴ — نمودار کلاس نهایی (Class Diagram)</h3>
+      <div class="uml-frame">
+        <img src="diagrams/class-diagram.png" alt="مرحله ۴ — نمودار کلاس نهایی (Class Diagram)"/>
+      </div>
+      <p class="diagram-caption">شکل ۲: نمودار کلاس نهایی مطابق دقیق کد بازطراحی‌شده با معماری لایه‌ای و پنج اصل SOLID.</p>
+    </div>
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">نمودار شیء (Object Diagram) — وضعیت زمان اجرا (2027-01-01)</h3>
+      <div class="uml-frame">
+        <img src="diagrams/object-diagram.png" alt="نمودار شیء (Object Diagram) — وضعیت زمان اجرا (2027-01-01)"/>
+      </div>
+      <p class="diagram-caption">شکل ۳: پیکربندی اشیا در تاریخ 2027-01-01 (ایجاد حساب‌ها 2026-12-01 و فهرست‌ها/کارها پیش از مهلت‌های دسامبر 2026؛ شامل فهرست خالی، کار بدون مهلت، کار انجام‌شده و کار عقب‌افتاده).</p>
+    </div>
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">نمودار فعالیت (Activity Diagram) — چرخه عملیات محافظت‌شده کار</h3>
+      <div class="uml-frame">
+        <img src="diagrams/activity-diagram.png" alt="نمودار فعالیت (Activity Diagram) — چرخه عملیات محافظت‌شده کار"/>
+      </div>
+      <p class="diagram-caption">شکل ۴: جریان Swimlane بین CLI، Service و Repository با نمایش تمایز DataAccessException، کنترل مالکیت، اتمیک بودن ویرایش و تأیید حذف.</p>
+    </div>
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">نمودار کامپوننت (Component Diagram) — معماری لایه‌ای و DIP</h3>
+      <div class="uml-frame">
+        <img src="diagrams/component-diagram.png" alt="نمودار کامپوننت (Component Diagram) — معماری لایه‌ای و DIP"/>
+      </div>
+      <p class="diagram-caption">شکل ۵: کامپوننت‌های اصلی، رابط‌های ارائه‌شده/موردنیاز و وارونه‌سازی وابستگی‌ها (DIP).</p>
+    </div>
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">نمودار استقرار (Deployment Diagram) — نسخه نهایی</h3>
+      <div class="uml-frame">
+        <img src="diagrams/deployment-diagram.png" alt="نمودار استقرار (Deployment Diagram) — نسخه نهایی"/>
+      </div>
+      <p class="diagram-caption">شکل ۶: استقرار واقعی مصنوع todo-list-sdp-1.0.0.jar روی محیط اجرایی JVM 17+ با مخازن درون‌حافظه‌ای (مطابق دقیق کد نهایی).</p>
+    </div>
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">نمودار توالی امتیازی ۱ (Sequence Diagram) — ویرایش اتمیک کار (US 9)</h3>
+      <div class="uml-frame">
+        <img src="diagrams/sequence-edit-task.png" alt="نمودار توالی امتیازی ۱ (Sequence Diagram) — ویرایش اتمیک کار (US 9)"/>
+      </div>
+      <p class="diagram-caption">شکل ۷: تعامل کامل در ویرایش کار شامل مسیر DataAccessException، Optional.empty، عدم مالکیت، وضعیت DONE و خطای اتمیک.</p>
+    </div>
+  
+    <div class="landscape-section">
+      <h3 class="uml-title">نمودار توالی امتیازی ۲ (Sequence Diagram) — تغییر وضعیت (US 10) و شمارنده (US 5)</h3>
+      <div class="uml-frame">
+        <img src="diagrams/sequence-toggle-status.png" alt="نمودار توالی امتیازی ۲ (Sequence Diagram) — تغییر وضعیت (US 10) و شمارنده (US 5)"/>
+      </div>
+      <p class="diagram-caption">شکل ۸: رد ثبت وضعیت فعلی، ذخیره تغییر موفق و محاسبه پویای کارهای انجام‌نشده هر فهرست.</p>
+    </div>
+
+  <!-- ======================= STAGE 5 & 6: GIT & DELIVERY ======================= -->
+  <h2 class="section-title page-break">مرحله ۵ — مدیریت نسخه با Git و مرحله ۶ — تحویل</h2>
+  <p>استراتژی شاخه‌بندی مطابق صورت آزمون پیاده‌سازی شده است: شاخه <code>develop</code> از <code>main</code> ساخته شده، هر مرحله روی شاخه مجزا توسعه یافته و با <strong>Pull Request</strong> در <code>develop</code> ادغام می‌شود. در پایان نسخه نهایی از <code>develop</code> با Pull Request به <code>main</code> منتقل می‌گردد. همه پیام‌های کامیت انگلیسی، فعل امری، در قالب <code>&lt;type&gt;: &lt;short summary&gt;</code> و حداکثر ۷۲ نویسه هستند.</p>
+
+  <table>
+    <tr><th style="width:28%">نام شاخه</th><th style="width:14%">ادغام در</th><th>پیام‌های کامیت</th></tr>
+    <tr><td><code>main</code></td><td>—</td><td><code>init: add gitignore and maven project skeleton</code></td></tr>
+    <tr><td><code>docs/domain-design</code></td><td><code>develop</code> (PR #1)</td><td><code>docs: add domain stories in svg, html, and editable formats</code><br/><code>docs: add domain model specification and diagram</code></td></tr>
+    <tr><td><code>feat/initial-implementation</code></td><td><code>develop</code> (PR #2)</td><td><code>feat: add pure domain model entities and value objects</code><br/><code>feat: add initial in-memory store and baseline services</code><br/><code>feat: add initial cli application and entry point</code><br/><code>test: add baseline unit tests for user stories 1 to 12</code></td></tr>
+    <tr><td><code>refactor/layered-solid-architecture</code></td><td><code>develop</code> (PR #3)</td><td><code>refactor: extract repository interfaces and in-memory adapters</code><br/><code>refactor: apply solid principles to services with di</code><br/><code>refactor: split console ui into menu handlers and view</code><br/><code>test: add contract, solid architecture, and cli e2e tests</code></td></tr>
+    <tr><td><code>docs/uml-diagrams</code></td><td><code>develop</code> (PR #4)</td><td><code>docs: add plantuml and mermaid sources for final uml</code><br/><code>docs: add rendered uml svg, png, and interactive viewer</code></td></tr>
+    <tr><td><code>docs/final-report-and-readme</code></td><td><code>develop</code> (PR #5)</td><td><code>docs: add readme and final midterm pdf report</code></td></tr>
+    <tr><td><code>develop → main</code></td><td><code>main</code> (PR #6)</td><td><code>Merge pull request #6 from 999clone/develop</code></td></tr>
+  </table>
+
+  <h3 class="sub-title">مرحله ۶ — راهنمای اجرا و فهرست تحویل</h3>
+  <pre class="ltr"># 1. Run all 17 unit, contract, architecture, and CLI end-to-end tests
+mvn test
+
+# 2. Build executable JAR and run the interactive CLI
+mvn package
+java -Dfile.encoding=UTF-8 -jar target/todo-list-sdp-1.0.0.jar</pre>
+  <ul>
+    <li><strong>کد نهایی و تست‌ها:</strong> <code>src/main/java/org/example/...</code> و <code>src/test/java/org/example/...</code> و <code>pom.xml</code></li>
+    <li><strong>داستان‌های دامنه (۲۷ عدد — خروجی رسمی egon.io v3.2.1):</strong> <code>docs/domain-stories/</code> (گالری <code>index.html</code> و پوشه‌های <code>htmls/</code>، <code>pngs/</code>، <code>svgs/</code> و <code>egns/*.egn</code>)</li>
+    <li><strong>نمودارهای UML (۸ نمودار):</strong> <code>docs/diagrams/</code> (<code>diagrams-viewer.html</code> + فرمت‌های <code>.puml</code>، <code>.mmd</code>، <code>.svg</code>، <code>.png</code>)</li>
+    <li><strong>مستندات مخزن:</strong> <code>.gitignore</code>، <code>README.md</code>، <code>docs/DOMAIN_MODEL.md</code>، <code>docs/Midterm-Report.html</code>، <code>docs/Midterm-Report.pdf</code></li>
+  </ul>
+</body>
+</html>

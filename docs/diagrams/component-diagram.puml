@@ -1,0 +1,82 @@
+@startuml
+title To Do List - Component Diagram (Layered Architecture + DIP)
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam fontName Tahoma
+
+package "Bootstrap (Composition Root)" {
+  [Main] as Main
+}
+
+package "Presentation Layer (org.example.cli)" {
+  [ConsoleApp] as Console
+  [SessionContext] as Session
+  [MenuHandlers\n(Guest / Authenticated / List / Task)] as Handlers
+  [ConsoleView & InputHelper] as ViewIO
+  interface MenuHandler
+  Console --> MenuHandler : dispatches via
+  Handlers ..|> MenuHandler
+  Console --> Session
+  Console --> ViewIO
+  Handlers --> Session
+  Handlers --> ViewIO
+}
+
+package "Application Layer (org.example.service)" {
+  [AuthService] as AuthS
+  [TodoListService] as ListS
+  [TaskService] as TaskS
+  interface PasswordHasher
+  interface TaskSortStrategy
+  [SaltedSha256PasswordHasher] as Hasher
+  [OverdueDueDateThenIdSortStrategy] as Sorter
+  Hasher ..|> PasswordHasher
+  Sorter ..|> TaskSortStrategy
+}
+
+package "Domain Model Layer (org.example.model)" {
+  [Entities\n(User, TodoList, Task)] as Entities
+  [Value Objects & Enums\n(Username, DueDateUpdate,\nTodoListSummary, OverdueTaskItem,\nPriority, TaskStatus)] as VOs
+  [Domain Exceptions] as Exceptions
+}
+
+package "Data Access Layer (org.example.repository)" {
+  interface UserRepository
+  interface TodoListRepository
+  interface TaskRepository
+  [DataAccessException] as DAE
+  [InMemoryUserRepository] as MemUser
+  [InMemoryTodoListRepository] as MemList
+  [InMemoryTaskRepository] as MemTask
+  MemUser ..|> UserRepository
+  MemList ..|> TodoListRepository
+  MemTask ..|> TaskRepository
+}
+
+Main --> Console : wires
+Main --> MemUser : wires
+Main --> MemList : wires
+Main --> MemTask : wires
+Main --> Hasher : wires
+Main --> Sorter : wires
+
+Handlers --> AuthS
+Handlers --> ListS
+Handlers --> TaskS
+Console ..> DAE : handles distinctly
+
+AuthS --> UserRepository
+AuthS --> PasswordHasher
+ListS --> TodoListRepository
+ListS --> TaskRepository
+TaskS --> TaskRepository
+TaskS --> TodoListRepository
+TaskS --> TaskSortStrategy
+
+AuthS --> Entities
+ListS --> Entities
+TaskS --> Entities
+Entities --> VOs
+Entities --> Exceptions
+@enduml
