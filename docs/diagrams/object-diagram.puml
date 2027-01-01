@@ -1,0 +1,133 @@
+@startuml
+title To Do List - Object Diagram (Runtime Snapshot at 2027-01-01)
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam object {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  ArrowColor #1E293B
+  FontName Tahoma
+  FontSize 12
+}
+
+object "session : SessionContext" as sess {
+  currentUser = alice
+}
+
+object "alice : User" as alice {
+  id = 1
+  passwordHash = "9f1a...c2:7d4b...e1"
+  createdAt = 2026-12-01T08:00
+}
+
+object "aliceName : Username" as aname {
+  value = "alice"
+  canonical = "alice"
+}
+
+object "bob : User" as bob {
+  id = 2
+  passwordHash = "4b7c...10:a83e...9f"
+  createdAt = 2026-12-01T08:05
+}
+
+object "bobName : Username" as bname {
+  value = "bob"
+  canonical = "bob"
+}
+
+object "uniList : TodoList" as l1 {
+  id = 1
+  ownerId = 1
+  name = "دانشگاه"
+  createdAt = 2026-12-02T09:00
+}
+
+object "personalList : TodoList" as l2 {
+  id = 2
+  ownerId = 1
+  name = "شخصی"
+  createdAt = 2026-12-02T09:10
+}
+
+object "bobList : TodoList" as l3 {
+  id = 3
+  ownerId = 2
+  name = "دانشگاه"
+  createdAt = 2026-12-03T10:00
+}
+
+object "t1 : Task" as t1 {
+  id = 1
+  listId = 1
+  ownerId = 1
+  title = "ارسال گزارش میان‌ترم"
+  priority = HIGH
+  dueDate = 2026-12-28
+  status = NOT_DONE
+  createdAt = 2026-12-10T11:00
+}
+
+object "t2 : Task" as t2 {
+  id = 2
+  listId = 1
+  ownerId = 1
+  title = "مرور اسلاید SOLID"
+  priority = MEDIUM
+  dueDate = null
+  status = NOT_DONE
+  createdAt = 2026-12-12T14:00
+}
+
+object "t3 : Task" as t3 {
+  id = 3
+  listId = 1
+  ownerId = 1
+  title = "رسم نمودار دامنه"
+  priority = HIGH
+  dueDate = 2026-12-29
+  status = DONE
+  createdAt = 2026-12-15T16:00
+}
+
+object "t4 : Task" as t4 {
+  id = 4
+  listId = 3
+  ownerId = 2
+  title = "پروژه شخصی باب"
+  priority = LOW
+  dueDate = 2026-12-20
+  status = NOT_DONE
+  createdAt = 2026-12-05T12:00
+}
+
+note bottom of l2
+  Empty list (0 tasks)
+  - US 5: shown with count = 0
+  - US 6: eligible for deletion
+end note
+
+note bottom of t1
+  Overdue (2026-12-28 < 2027-01-01)
+  - Shown in US 12 for alice
+  - List name: "دانشگاه"
+end note
+
+note bottom of t3
+  Status = DONE
+  - US 6: blocks deleting list 1
+  - US 9: cannot be edited
+  - US 12: excluded from overdue
+end note
+
+sess --> alice : currentUser
+alice *-- aname : username
+bob *-- bname : username
+alice -- l1 : owns
+alice -- l2 : owns
+bob -- l3 : owns
+l1 o-- t1 : contains
+l1 o-- t2 : contains
+l1 o-- t3 : contains
+l3 o-- t4 : contains
+@enduml

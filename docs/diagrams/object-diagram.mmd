@@ -1,0 +1,11 @@
+flowchart LR
+    sess["session : SessionContext<br/>currentUser = alice"] --> alice["alice : User<br/>id=1"]
+    alice --> aname["aliceName : Username<br/>value='alice'"]
+    alice --> l1["uniList : TodoList<br/>id=1, 'دانشگاه'"]
+    alice --> l2["personalList : TodoList<br/>id=2, 'شخصی' (empty)"]
+    bob["bob : User<br/>id=2"] --> bname["bobName : Username<br/>value='bob'"]
+    bob --> l3["bobList : TodoList<br/>id=3, 'دانشگاه'"]
+    l1 --> t1["t1 : Task (HIGH, 2026-12-28, NOT_DONE)<br/>OVERDUE"]
+    l1 --> t2["t2 : Task (MEDIUM, null, NOT_DONE)<br/>بدون مهلت"]
+    l1 --> t3["t3 : Task (HIGH, 2026-12-29, DONE)<br/>Blocks list delete"]
+    l3 --> t4["t4 : Task (LOW, 2026-12-20, NOT_DONE)<br/>Hidden from alice"]

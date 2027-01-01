@@ -1,0 +1,255 @@
+@startuml
+title To Do List - Final Refactored Class Diagram (Layered Architecture + SOLID)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  ArrowColor #1E293B
+  FontName Tahoma
+  FontSize 11
+}
+
+package "org.example" {
+  class Main {
+    + {static} main(args: String[]): void
+  }
+}
+
+package "org.example.cli" {
+  interface MenuHandler {
+    + supports(currentUser: User): boolean
+    + handle(sessionContext: SessionContext): boolean
+  }
+
+  class ConsoleApp {
+    - menuHandlers: List<MenuHandler>
+    - sessionContext: SessionContext
+    - view: ConsoleView
+    + run(): void
+  }
+
+  class SessionContext {
+    - currentUser: User [0..1]
+    + getCurrentUser(): User
+    + isGuest(): boolean
+    + login(user: User): void
+    + logout(): void
+    + requireAuthenticatedUserId(): long
+  }
+
+  class GuestMenuHandler {
+    - authService: AuthService
+    - input: InputHelper
+    - view: ConsoleView
+    + supports(currentUser: User): boolean
+    + handle(sessionContext: SessionContext): boolean
+  }
+
+  class AuthenticatedMenuHandler {
+    - listMenuHandler: ListMenuHandler
+    - taskMenuHandler: TaskMenuHandler
+    - input: InputHelper
+    - view: ConsoleView
+    + supports(currentUser: User): boolean
+    + handle(sessionContext: SessionContext): boolean
+  }
+
+  class ListMenuHandler {
+    - listService: TodoListService
+    - input: InputHelper
+    - view: ConsoleView
+    + createList(userId: long): void
+    + viewLists(userId: long): void
+    + deleteList(userId: long): void
+  }
+
+  class TaskMenuHandler {
+    - taskService: TaskService
+    - input: InputHelper
+    - view: ConsoleView
+    + addTask(userId: long): void
+    + viewTasksInList(userId: long): void
+    + editTask(userId: long): void
+    + changeStatus(userId: long): void
+    + deleteTask(userId: long): void
+    + viewOverdueTasks(userId: long): void
+  }
+
+  class ConsoleView {
+    + {static} NO_DUE_DATE_LABEL: String
+    + showBanner(): void
+    + showListSummaries(summaries: List<TodoListSummary>): void
+    + showTasks(tasks: List<Task>): void
+    + showOverdueTasks(items: List<OverdueTaskItem>): void
+    + showMessage(message: String): void
+    + showDomainError(message: String): void
+    + showDataAccessError(message: String): void
+  }
+
+  class InputHelper {
+    - scanner: Scanner
+    + readLine(prompt: String): String
+    + readLong(prompt: String): long
+    + readPriority(prompt: String): Priority
+    + readStatus(prompt: String): TaskStatus
+    + readConfirmation(prompt: String): boolean
+    + {static} parsePriority(raw: String): Priority
+    + {static} parseStatus(raw: String): TaskStatus
+    + {static} parseStrictDate(raw: String): LocalDate
+  }
+}
+
+package "org.example.service" {
+  class AuthService {
+    + {static} MIN_PASSWORD_LENGTH: int = 8
+    - userRepository: UserRepository
+    - passwordHasher: PasswordHasher
+    - clock: Clock
+    + register(rawUsername: String, rawPassword: String): User
+    + login(rawUsername: String, rawPassword: String): User
+  }
+
+  class TodoListService {
+    - listRepository: TodoListRepository
+    - taskRepository: TaskRepository
+    - clock: Clock
+    + createList(ownerId: long, rawName: String): TodoList
+    + getUserLists(ownerId: long): List<TodoListSummary>
+    + deleteList(ownerId: long, listId: long): void
+  }
+
+  class TaskService {
+    - taskRepository: TaskRepository
+    - listRepository: TodoListRepository
+    - overdueSortStrategy: TaskSortStrategy
+    - clock: Clock
+    + ensureListAccessible(ownerId: long, listId: long): void
+    + addTask(ownerId: long, listId: long, title: String, priority: Priority, dueDate: LocalDate): Task
+    + getTasksInList(ownerId: long, listId: long): List<Task>
+    + getTaskDetails(ownerId: long, taskId: long): Task
+    + editTask(ownerId: long, taskId: long, title: String, priority: Priority, due: DueDateUpdate): Task
+    + changeTaskStatus(ownerId: long, taskId: long, target: TaskStatus): Task
+    + deleteTask(ownerId: long, taskId: long, confirmed: boolean): boolean
+    + getOverdueTasks(ownerId: long): List<OverdueTaskItem>
+  }
+
+  package "security" {
+    interface PasswordHasher {
+      + hash(rawPassword: String): String
+      + matches(rawPassword: String, storedHash: String): boolean
+    }
+    class SaltedSha256PasswordHasher
+  }
+
+  package "sorting" {
+    interface TaskSortStrategy {
+      + sort(items: List<OverdueTaskItem>): List<OverdueTaskItem>
+    }
+    class OverdueDueDateThenIdSortStrategy
+  }
+}
+
+package "org.example.repository" {
+  class DataAccessException
+
+  interface UserRepository {
+    + nextId(): long
+    + findById(id: long): Optional<User>
+    + findByUsername(username: Username): Optional<User>
+    + existsByUsername(username: Username): boolean
+    + save(user: User): User
+  }
+
+  interface TodoListRepository {
+    + nextId(): long
+    + findById(id: long): Optional<TodoList>
+    + findAllByOwnerId(ownerId: long): List<TodoList>
+    + existsByOwnerIdAndCanonicalName(ownerId: long, name: String): boolean
+    + save(todoList: TodoList): TodoList
+    + deleteById(id: long): boolean
+  }
+
+  interface TaskRepository {
+    + nextId(): long
+    + findById(id: long): Optional<Task>
+    + findByListIdAndOwnerId(listId: long, ownerId: long): List<Task>
+    + findAllByOwnerId(ownerId: long): List<Task>
+    + countByListId(listId: long): long
+    + countByListIdAndStatus(listId: long, status: TaskStatus): long
+    + save(task: Task): Task
+    + deleteById(id: long): boolean
+  }
+
+  package "inmemory" {
+    class InMemoryUserRepository
+    class InMemoryTodoListRepository
+    class InMemoryTaskRepository
+  }
+}
+
+package "org.example.model" {
+  class User <<Entity>>
+  class TodoList <<Entity>>
+  class Task <<Entity>>
+  class Username <<ValueObject>>
+  class DueDateUpdate <<ValueObject>>
+  class TodoListSummary <<ValueObject>>
+  class OverdueTaskItem <<ValueObject>>
+  enum Priority
+  enum TaskStatus
+}
+
+' Wiring
+ConsoleApp o-- "1..*" MenuHandler
+ConsoleApp *-- "1" SessionContext
+ConsoleApp --> ConsoleView
+ConsoleApp ..> DataAccessException : catches
+
+MenuHandler <|.. GuestMenuHandler
+MenuHandler <|.. AuthenticatedMenuHandler
+GuestMenuHandler --> AuthService
+GuestMenuHandler --> InputHelper
+GuestMenuHandler --> ConsoleView
+AuthenticatedMenuHandler --> ListMenuHandler
+AuthenticatedMenuHandler --> TaskMenuHandler
+AuthenticatedMenuHandler --> InputHelper
+AuthenticatedMenuHandler --> ConsoleView
+ListMenuHandler --> TodoListService
+TaskMenuHandler --> TaskService
+ListMenuHandler --> InputHelper
+TaskMenuHandler --> InputHelper
+ListMenuHandler --> ConsoleView
+TaskMenuHandler --> ConsoleView
+
+PasswordHasher <|.. SaltedSha256PasswordHasher
+TaskSortStrategy <|.. OverdueDueDateThenIdSortStrategy
+
+UserRepository <|.. InMemoryUserRepository
+TodoListRepository <|.. InMemoryTodoListRepository
+TaskRepository <|.. InMemoryTaskRepository
+
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+TodoListService --> TodoListRepository
+TodoListService --> TaskRepository
+TaskService --> TaskRepository
+TaskService --> TodoListRepository
+TaskService --> TaskSortStrategy
+
+User "1" *-- "1" Username
+User "1" -- "0..*" TodoList : ownerId
+TodoList "1" o-- "0..*" Task : listId
+Task --> Priority
+Task --> TaskStatus
+Task ..> DueDateUpdate
+
+Main ..> ConsoleApp : creates & runs
+Main ..> InMemoryUserRepository : wires
+Main ..> InMemoryTodoListRepository : wires
+Main ..> InMemoryTaskRepository : wires
+Main ..> SaltedSha256PasswordHasher : wires
+Main ..> OverdueDueDateThenIdSortStrategy : wires
+@enduml

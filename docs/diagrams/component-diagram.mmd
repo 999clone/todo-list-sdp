@@ -1,0 +1,40 @@
+flowchart TB
+    Main["Main (Composition Root)"]
+    subgraph CLI["Presentation Layer (cli)"]
+      ConsoleApp --> MenuHandler
+      Handlers["Guest / Authenticated / List / Task Handlers"] -.-> MenuHandler
+      Handlers --> ViewIO["ConsoleView & InputHelper"]
+    end
+    subgraph Service["Application Layer (service)"]
+      AuthService --> PasswordHasher
+      TodoListService
+      TaskService --> TaskSortStrategy
+      Sha256["SaltedSha256PasswordHasher"] -.-> PasswordHasher
+      DueSort["OverdueDueDateThenIdSortStrategy"] -.-> TaskSortStrategy
+    end
+    subgraph Domain["Domain Model Layer (model)"]
+      Entities["User, TodoList, Task"] --> VOs["Username, DueDateUpdate, TodoListSummary, OverdueTaskItem, Enums"]
+    end
+    subgraph Repo["Data Access Layer (repository)"]
+      UserRepo["<<interface>> UserRepository"]
+      ListRepo["<<interface>> TodoListRepository"]
+      TaskRepo["<<interface>> TaskRepository"]
+      InMemUser["InMemoryUserRepository"] -.-> UserRepo
+      InMemList["InMemoryTodoListRepository"] -.-> ListRepo
+      InMemTask["InMemoryTaskRepository"] -.-> TaskRepo
+    end
+    Main --> ConsoleApp
+    Main --> InMemUser
+    Main --> InMemList
+    Main --> InMemTask
+    Handlers --> AuthService
+    Handlers --> TodoListService
+    Handlers --> TaskService
+    AuthService --> UserRepo
+    TodoListService --> ListRepo
+    TodoListService --> TaskRepo
+    TaskService --> TaskRepo
+    TaskService --> ListRepo
+    AuthService --> Entities
+    TodoListService --> Entities
+    TaskService --> Entities

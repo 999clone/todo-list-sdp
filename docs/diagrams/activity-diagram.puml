@@ -1,0 +1,95 @@
+@startuml
+title To Do List - Activity Diagram (Protected Task Operation Flow)
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam activity {
+  BackgroundColor #EFF6FF
+  BorderColor #1E3A8A
+  FontName Tahoma
+  FontSize 12
+}
+
+|User / CLI|
+start
+:Select Task Operation\n(US 9 Edit / US 10 Status / US 11 Delete);
+
+if (Authenticated session exists?) then (yes)
+else (no)
+  :Show AuthenticationException\n("Please login first");
+  stop
+endif
+
+:Read taskId and validate integer syntax;
+
+|TaskService & Domain Model|
+:Call taskRepository.findById(taskId);
+
+|TaskRepository|
+if (Storage read succeeds?) then (yes)
+  if (Task exists?) then (yes)
+    :Return Optional.of(task.copy());
+  else (no)
+    :Return Optional.empty();
+  endif
+else (no)
+  :Throw DataAccessException;
+  |User / CLI|
+  :Display Data Access Error\n(distinct from "مورد یافت نشد");
+  stop
+endif
+
+|TaskService & Domain Model|
+if (Task present AND task.isOwnedBy(userId)?) then (yes)
+else (no)
+  :Throw ResourceNotFoundException\n("مورد یافت نشد");
+  |User / CLI|
+  :Display «مورد یافت نشد»\n(Data unchanged);
+  stop
+endif
+
+if (Operation type?) then (US 9: Edit)
+  if (task.isEditable() [NOT_DONE]?) then (yes)
+    :Validate ALL new fields\n(title 1..80, priority, dueDate >= today / clear);
+    if (All validations pass?) then (yes)
+      :Mutate all fields atomically;
+      |TaskRepository|
+      :save(task.copy());
+      |User / CLI|
+      :Display Edit Success;
+    else (no)
+      :Throw ValidationException\n(NO field mutated);
+      |User / CLI|
+      :Display Validation Error;
+    endif
+  else (no)
+    :Throw BusinessRuleException\n("Done task is not editable");
+    |User / CLI|
+    :Display Rejection Message;
+  endif
+elseif (US 10: Change Status) then
+  if (targetStatus != currentStatus?) then (yes)
+    :task.changeStatus(targetStatus);
+    |TaskRepository|
+    :save(task.copy());
+    |User / CLI|
+    :Display Status Updated\n(US 5 count refreshes dynamically);
+  else (no)
+    :Throw BusinessRuleException\n("Same status rejected");
+    |User / CLI|
+    :Display Rejection Message;
+  endif
+else (US 11: Delete)
+  |User / CLI|
+  :Show task summary & request confirmation;
+  if (User confirmed?) then (yes)
+    |TaskRepository|
+    :deleteById(taskId);
+    |User / CLI|
+    :Display Delete Success;
+  else (no)
+    |User / CLI|
+    :Display Cancelled Message\n(Task remains in list);
+  endif
+endif
+stop
+@enduml

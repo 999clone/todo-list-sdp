@@ -1,0 +1,19 @@
+flowchart TD
+    S([Start: Task Operation]) --> A{Authenticated?}
+    A -- No --> AE[Show Login Required] --> END1([End])
+    A -- Yes --> R[Read taskId & parse]
+    R --> Q[TaskRepository.findById]
+    Q --> DA{Storage OK?}
+    DA -- No --> DE[Throw DataAccessException -> Distinct Storage Error] --> END2([End])
+    DA -- Yes --> OWN{Found AND owned?}
+    OWN -- No --> NF[Display 'مورد یافت نشد'] --> END3([End])
+    OWN -- Yes --> OP{Operation}
+    OP -- US 9 Edit --> ED{NOT_DONE & all valid?}
+    ED -- No --> EDR[Reject atomically - no change] --> END4([End])
+    ED -- Yes --> EDS[Mutate & save task] --> END4
+    OP -- US 10 Status --> ST{target != current?}
+    ST -- No --> STR[Reject same status] --> END4
+    ST -- Yes --> STS[Change status & save] --> END4
+    OP -- US 11 Delete --> CF{User confirmed?}
+    CF -- No --> CFC[Cancel - keep task] --> END4
+    CF -- Yes --> CFD[deleteById] --> END4
