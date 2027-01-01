@@ -1,0 +1,66 @@
+classDiagram
+    class User {
+        <<Entity>>
+        -long id
+        -Username username
+        -String passwordHash
+        -LocalDateTime createdAt
+        +getId() long
+        +getUsername() Username
+        +copy() User
+    }
+    class Username {
+        <<ValueObject>>
+        -String value
+        -String canonical
+        +getValue() String
+    }
+    class TodoList {
+        <<Entity>>
+        -long id
+        -long ownerId
+        -String name
+        -LocalDateTime createdAt
+        +normalizeAndValidateName(String) String
+        +isOwnedBy(long) boolean
+        +rename(String) void
+    }
+    class Task {
+        <<Entity>>
+        -long id
+        -long listId
+        -long ownerId
+        -String title
+        -Priority priority
+        -LocalDate dueDate
+        -TaskStatus status
+        +isEditable() boolean
+        +isOverdue(LocalDate) boolean
+        +updateDetails(String, Priority, DueDateUpdate, LocalDate) void
+        +changeStatus(TaskStatus) void
+    }
+    class DueDateUpdate {
+        <<ValueObject>>
+        -Kind kind
+        -LocalDate date
+        +keep() DueDateUpdate
+        +clear() DueDateUpdate
+        +set(LocalDate) DueDateUpdate
+    }
+    class Priority {
+        <<enumeration>>
+        LOW
+        MEDIUM
+        HIGH
+    }
+    class TaskStatus {
+        <<enumeration>>
+        NOT_DONE
+        DONE
+    }
+    User "1" *-- "1" Username : has
+    User "1" -- "0..*" TodoList : owns
+    TodoList "1" o-- "0..*" Task : contains
+    Task "*" --> "1" Priority : priority
+    Task "*" --> "1" TaskStatus : status
+    Task ..> DueDateUpdate : uses
