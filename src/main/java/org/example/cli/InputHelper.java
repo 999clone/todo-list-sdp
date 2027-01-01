@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Scanner;
 
 /**
- * Handles reading and syntactic parsing of console input (Presentation Layer helper).
+ * Handles reading and syntactic parsing of terminal input (Presentation Layer helper, SRP).
  */
 public class InputHelper {
     private static final DateTimeFormatter STRICT_ISO_DATE =
@@ -45,6 +45,10 @@ public class InputHelper {
         return parsePriority(readLine(prompt));
     }
 
+    public TaskStatus readStatus(String prompt) {
+        return parseStatus(readLine(prompt));
+    }
+
     public static Priority parsePriority(String raw) {
         if (raw == null) {
             throw new ValidationException("اولویت باید یکی از مقادیر کم (1)، متوسط (2) یا زیاد (3) باشد.");
@@ -69,6 +73,9 @@ public class InputHelper {
     }
 
     public static LocalDate parseStrictDate(String raw) {
+        if (raw == null) {
+            throw new ValidationException("تاریخ مهلت باید یک تاریخ معتبر میلادی با قالب YYYY-MM-DD باشد.");
+        }
         try {
             return LocalDate.parse(raw.trim(), STRICT_ISO_DATE);
         } catch (DateTimeParseException e) {
